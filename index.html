@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cotizador guiado de seguros</title>
+<title>Seguros Inteligentes · Cotizador guiado</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23f08a6c'/%3E%3Cpath d='M12 31c0 3 9 3 9 0s-9-4-9-7 9-3 9 0' fill='none' stroke='%23152238' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M31 22v12' stroke='%23152238' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M30 16l5-5' stroke='%23152238' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="claude:search" content="Cotizador de seguros guiado por inteligencia artificial para Ecuador. La persona elige qué quiere asegurar (auto, salud, vida u hogar), entra con un código de acceso y conversa con un asistente que arma su ficha de riesgo; al final deja su contacto y un asesor productor con credencial la revisa. Estilo de agencia: tinta y salmón, fotos reales de fondo, Fira Mono y Fira Sans.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -120,7 +121,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 </head>
 <body>
 <nav><div class="wrap">
-  <div class="logo"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" style="fill:var(--tl)"/><path d="M17 24l5 5 9-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tu Agencia<small>Asesores productores de seguros</small></span></div>
+  <div class="logo"><svg width="36" height="36" viewBox="0 0 48 48" role="img" aria-label="sí"><rect width="48" height="48" rx="11" style="fill:var(--tl)"/><path d="M12 31c0 3 9 3 9 0s-9-4-9-7 9-3 9 0" fill="none" stroke="#152238" stroke-width="4" stroke-linecap="round"/><path d="M31 22v12" stroke="#152238" stroke-width="4.5" stroke-linecap="round"/><path d="M30 16l5-5" stroke="#152238" stroke-width="4" stroke-linecap="round"/></svg><span>Seguros Inteligentes<small>Tu seguro, bien cotizado</small></span></div>
   <ul><li><a href="#ramos-sec" data-ir>Seguros</a></li><li><a href="#por" data-ir>Por qué nosotros</a></li><li><a href="#como" data-ir>Cómo funciona</a></li></ul>
   <button class="btn" data-ir>Cotizar</button>
 </div></nav>
@@ -137,7 +138,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
     <div class="chips" id="chips" role="group" aria-label="Qué quieres asegurar"></div>
     <p class="note" id="cardinfo"></p>
     <button class="btn" id="empezar">Empezar mi cotización</button>
-    <p class="demo" style="margin-top:12px">Prototipo: la agencia, el precio y los plazos son de ejemplo.</p>
+    <p class="demo" style="margin-top:12px">Prototipo: el precio y los plazos son de ejemplo.</p>
   </div>
 </div></section>
 
@@ -251,25 +252,28 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
       <h3 style="margin-top:18px">Puntos que el asesor debe confirmar</h3>
       <p id="alertas"></p>
     </div>
-    <div class="card"><h3>Ficha que recibe la agencia</h3><ul class="ficha" id="ficha2"></ul></div>
+    <div class="card"><h3>Revisa tu ficha</h3><p class="note">Esto es lo que recibirá la agencia. Si algo está mal, usa «Corregir un dato».</p><ul class="ficha" id="ficha2"></ul>
+      <div id="nota"><h3 style="margin-top:22px">¿Algo más que debamos saber?</h3><p class="note">Escribe aquí cualquier detalle que no estuvo en las preguntas. El asistente lo revisa para que quede claro y útil para tu cotización.</p>
+      <textarea class="inp" id="ntxt" rows="5" maxlength="1000" aria-label="Comentario adicional" placeholder="Por ejemplo: viajo seguido fuera del país y quiero saber si la cobertura me acompaña."></textarea>
+      <button type="button" class="btn alt" id="nenv" style="margin-top:10px">Revisar y agregar a mi ficha</button><p class="note" id="nst" style="margin-top:10px" aria-live="polite"></p></div></div>
   </div>
 </section>
 </div></main>
 
-<footer><div class="wrap">Tu Agencia · Asesores productores de seguros (nombre de ejemplo)<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a></div></footer>
+<footer><div class="wrap">Seguros Inteligentes · Cotizador guiado de seguros<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a></div></footer>
 <script>
 {
 const PRECIO = 9; // USD, de ejemplo: lo fija la agencia
 const icon = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
 const RAMOS = {
   auto:{n:"Auto",d:"Todo riesgo o responsabilidad civil para tu vehículo.",i:icon('<path d="M9 22l4-9h22l4 9h2a2 2 0 0 1 2 2v10H5V24a2 2 0 0 1 2-2z" style="fill:var(--tl)"/><path d="M15 15h18l3 7H12z" fill="#fff"/><circle cx="14" cy="35" r="5" style="fill:var(--nv)"/><circle cx="34" cy="35" r="5" style="fill:var(--nv)"/>'),
-    f:[["marca_modelo","Marca, modelo y versión",1],["anio","Año",1],["valor","Valor comercial aproximado (USD)",1],["uso","Uso (particular, trabajo, plataforma)",1],["ciudad","Ciudad donde circula",1],["conductor","Edad y años de licencia del conductor principal",1],["siniestros","Choques o robos en los últimos 3 años",1],["rastreo","Dispositivo de rastreo",1],["financiado","¿Está financiado o prendado?",1],["cobertura","Cobertura que busca (todo riesgo o solo terceros)",1],["accesorios","Accesorios no originales y su valor",0]]},
+    f:[["marca_modelo","Marca, modelo y versión",1],["anio","Año",1],["valor","Valor comercial aproximado (USD)",1],["uso","Uso (particular, trabajo, plataforma)",1],["ciudad","Ciudad donde circula",1],["conductor","Edad y años de licencia del conductor principal",1],["siniestros","Choques o robos en los últimos 3 años",1],["rastreo","Dispositivo de rastreo",1],["financiado","¿Está financiado o prendado?",1],["cobertura","Cobertura que busca (todo riesgo o solo terceros)",1],["accesorios","Accesorios no originales y su valor",0],["adicional","Algo más que el asesor deba saber",0]]},
   salud:{n:"Salud",d:"Asistencia médica para ti o tu familia.",i:icon('<rect x="6" y="6" width="36" height="36" rx="9" style="fill:var(--tl)"/><path d="M24 14v20M14 24h20" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'),
-    f:[["personas","Personas a cubrir, con edad y sexo de cada una",1],["fumador","¿Alguna de ellas fuma?",1],["ciudad","Ciudad de residencia",1],["iess","¿Tienen IESS u otro seguro hoy?",1],["preexistencias","Condiciones de salud preexistentes",1],["red","Clínicas u hospitales que prefieren",1],["maternidad","¿Planean un embarazo? (solo si aplica)",0],["deducible","Deducible preferido",0],["presupuesto","Presupuesto mensual (USD)",1]]},
+    f:[["personas","Personas a cubrir, con edad y sexo de cada una",1],["fumador","¿Alguna de ellas fuma?",1],["ciudad","Ciudad de residencia",1],["iess","¿Tienen IESS u otro seguro hoy?",1],["preexistencias","Condiciones de salud preexistentes",1],["red","Clínicas u hospitales que prefieren",1],["maternidad","¿Planean un embarazo? (solo si aplica)",0],["deducible","Deducible preferido",0],["presupuesto","Presupuesto mensual (USD)",1],["adicional","Algo más que el asesor deba saber",0]]},
   vida:{n:"Vida",d:"Que tu familia no quede desprotegida.",i:icon('<path d="M24 42S6 31 6 18a10 10 0 0 1 18-6 10 10 0 0 1 18 6c0 13-18 24-18 24z" style="fill:var(--tl)"/>'),
-    f:[["edad","Edad",1],["sexo","Sexo",1],["fumador","¿Fuma?",1],["ocupacion","Ocupación",1],["dependientes","Personas que dependen de tus ingresos",1],["ingresos","Ingreso anual aproximado (USD)",1],["deudas","Deudas pendientes (hipoteca, créditos)",1],["suma","Suma asegurada que busca (USD)",1],["tipo","Solo protección o con ahorro",1],["plazo","Plazo de la cobertura",0]]},
+    f:[["edad","Edad",1],["sexo","Sexo",1],["fumador","¿Fuma?",1],["ocupacion","Ocupación",1],["dependientes","Personas que dependen de tus ingresos",1],["ingresos","Ingreso anual aproximado (USD)",1],["deudas","Deudas pendientes (hipoteca, créditos)",1],["suma","Suma asegurada que busca (USD)",1],["tipo","Solo protección o con ahorro",1],["salud","Estado de salud y condiciones preexistentes",1],["beneficiarios","Beneficiarios (parentesco, sin nombres)",1],["plazo","Plazo de la cobertura",0],["adicional","Algo más que el asesor deba saber",0]]},
   hogar:{n:"Hogar",d:"Tu casa o departamento, y lo que hay dentro.",i:icon('<path d="M24 6L4 23h6v19h28V23h6z" style="fill:var(--tl)"/><rect x="20" y="29" width="8" height="13" fill="#fff"/>'),
-    f:[["tenencia","Propio o alquilado",1],["tipo","Casa o departamento",1],["ciudad","Ciudad y sector",1],["reconstruccion","Valor de reconstrucción del inmueble (USD)",1],["contenidos","Valor de los contenidos (USD)",1],["antiguedad","Año de construcción",1],["seguridad","Seguridad (guardianía, alarma, cerco)",1],["terremoto","¿Quiere cobertura de terremoto?",1],["hipoteca","¿Está hipotecado?",1]]}
+    f:[["tenencia","Propio o alquilado",1],["tipo","Casa o departamento",1],["ciudad","Ciudad y sector",1],["reconstruccion","Valor de reconstrucción del inmueble (USD)",1],["contenidos","Valor de los contenidos (USD)",1],["antiguedad","Año de construcción",1],["seguridad","Seguridad (guardianía, alarma, cerco)",1],["terremoto","¿Quiere cobertura de terremoto?",1],["hipoteca","¿Está hipotecado?",1],["adicional","Algo más que el asesor deba saber",0]]}
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -321,7 +325,7 @@ function pintaFicha(el,fin){
   $("barra").style.width=`${Math.round(ok/req.length*100)}%`;
   $("avance").textContent=`${ok} de ${req.length} datos necesarios`;
 }
-const limpio=t=>String(t||"").replace(/\*\*|__/g,"").replace(/^\s*#+\s*/gm,"").replace(/^\s*[*-]\s+/gm,"• ");
+const limpio=t=>String(t||"").replace(/\*\*|__/g,"").replace(/^\s*#+\s*/gm,"").replace(/^\s*[*-]\s+/gm,"• ").replace(/ ?[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]+/gu,"").replace(/ {2,}/g," ");
 function burbuja(t,c){const d=document.createElement("div");d.className="msg "+c;d.textContent=t;$("log").appendChild(d);$("log").scrollTop=1e9;return d;}
 
 const API="https://cotizador-seguros.carlo-pagani.workers.dev/chat";
@@ -360,7 +364,7 @@ $("txt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preve
 let cierre=null;
 function cerrar(a){
   cierre=a; $("resumen").textContent=a.resumen; $("cobert").textContent=a.coberturas; $("alertas").textContent=a.alertas;
-  $("contacto").classList.remove("hide"); $("fin").classList.add("hide"); $("cst").textContent=""; $("cenv").disabled=false;
+  $("contacto").classList.remove("hide"); $("nota").classList.remove("hide"); $("ntxt").value=""; $("nst").textContent=""; $("fin").classList.add("hide"); $("cst").textContent=""; $("cenv").disabled=false;
   pintaFicha($("ficha2"),true); canalVe(); paso(4);
 }
 const canalVe=()=>{const w=document.querySelector("input[name=canal]:checked").value==="whatsapp";$("gtel").classList.toggle("hide",!w);$("gmail").classList.toggle("hide",w);$("cst").textContent="";};
@@ -377,8 +381,20 @@ $("fcont").addEventListener("submit",async e=>{
     const r=await fetch(API.replace("/chat","/ficha"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codigo,ramo,datos,final:cierre,contacto})});
     const j=await r.json(); if(!j.ok) throw new Error(j.error||"error");
     $("fint").textContent=`Recibimos tu ficha y tus datos. Un asesor productor de seguros con credencial la revisará y te enviará las propuestas por ${canal==="whatsapp"?"WhatsApp":"correo electrónico"}.`;
-    $("contacto").classList.add("hide"); $("fin").classList.remove("hide"); hist=[]; window.scrollTo({top:0});
+    $("contacto").classList.add("hide"); $("nota").classList.add("hide"); $("fin").classList.remove("hide"); hist=[]; window.scrollTo({top:0});
   }catch(err){ $("cenv").disabled=false; $("cst").textContent="No pudimos enviar tus datos. Intenta otra vez."; }
+});
+$("nenv").addEventListener("click",async()=>{
+  const t=$("ntxt").value.trim(); if(!t){ $("nst").textContent="Escribe primero tu comentario."; $("ntxt").focus(); return; }
+  if(ocupado) return; ocupado=true; $("nenv").disabled=true; $("nst").textContent="El asistente está revisando tu comentario…";
+  try{
+    const texto="[Comentario adicional] "+t;
+    const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codigo,ramo,datos,hist,texto})});
+    const j=await r.json();
+    if(j.error) $("nst").textContent=ERR[j.error]||"No pude revisar tu comentario. Intenta otra vez.";
+    else{ datos=j.datos||datos; pintaFicha($("ficha2"),true); hist.push({role:"user",content:texto},{role:"assistant",content:limpio(j.texto)}); $("nst").textContent=limpio(j.texto); }
+  }catch(e){ $("nst").textContent="No pude conectar con el asistente. Intenta otra vez."; }
+  ocupado=false; $("nenv").disabled=false;
 });
 $("reini").addEventListener("click",()=>paso(1));
 $("volverb").addEventListener("click",()=>paso(pasoAct));
