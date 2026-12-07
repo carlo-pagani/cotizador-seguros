@@ -302,7 +302,7 @@ function elegir(k){
   ramo=k; hist=[]; const r=RAMOS[ramo]; $("flujo").style.backgroundImage=`url(img-${k}.jpg)`;
   $("p2t").textContent=`Seguro de ${r.n.toLowerCase()}`; $("p2d").textContent=r.d;
   $("p2l").innerHTML=r.f.map(f=>`<li>${esc(f[1])}${f[2]?"":" (opcional)"}</li>`).join("");
-  $("c2t").innerHTML = ramo==="salud"
+  $("c2t").innerHTML = (ramo==="salud"||ramo==="vida")
     ? 'Autorizo de forma explícita el tratamiento de mis datos de salud, que son datos sensibles, solo para cotizar este seguro, conforme a la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> (LOPDP, art. 26).'
     : 'Autorizo el tratamiento de mis datos para cotizar este seguro, conforme a la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> (LOPDP).';
   $("c1").checked=$("c2").checked=false; habilita();
