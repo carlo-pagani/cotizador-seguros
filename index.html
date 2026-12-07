@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador guiado de seguros</title>
+<meta name="claude:search" content="Prototipo de un cotizador de seguros guiado por inteligencia artificial para Ecuador. La persona elige qué quiere asegurar (auto, salud, vida u hogar), paga la consulta y conversa con un asistente que arma su ficha de riesgo, que luego revisa un asesor productor con credencial. Estilo de agencia de seguros: cabecera azul marino, acentos verde azulado, tarjeta de cotización junto al titular, tarjetas por ramo, pasos numerados y franja de llamada a la acción.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cercano y honesto, como una agencia de barrio que explica sin vender.
+   IDEA: la página de una agencia de seguros con la tarjeta de cotización siempre a mano.
+   PICTURE: el titular junto a la tarjeta de cotización; luego una casa, un auto y una familia bajo un escudo.
+   COLOUR and TYPE: azul marino #13294b, verde azulado #2f8a8a, grises fríos; Manrope para títulos, Inter para texto.
+   LAYOUT: barra marina, héroe en dos columnas, bandas alternas a todo el ancho, franja de llamada y pie marino. */
+:root{color-scheme:light;--mono:"Fira Mono",Monaco,Menlo,monospace;--ink:#1d1d1b;--mu:#605c55;--ln:#ddd6cc;--on:#fff}
+:root{--nv:#152238;--tl:#f08a6c;--tl2:#fde6de;--g:#f6f3ef;--bl:#e9ecf1;--il:#dfe3ea;--il2:#c4cad6;--il3:#f1f3f6;--hv:#e0735a;--on:#152238}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--mono);font-weight:700;letter-spacing:-.02em;line-height:1.12;margin:0;text-wrap:balance;color:var(--nv)}
+h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(24px,3vw,30px)}h3{font-size:18px;font-weight:700}
+p{margin:.4em 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(36px,5vw,64px) 0}
+nav{background:var(--nv);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px/1.1 var(--mono)}
+.logo small{display:block;font:400 12px "Fira Sans",sans-serif;opacity:.7}
+nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0;font-size:15px}
+nav a{color:#fff;text-decoration:none;opacity:.9}
+@media(max-width:760px){nav ul{display:none}nav .btn{margin-left:auto}}
+.btn{font:500 15px var(--mono);min-height:46px;padding:0 22px;border:0;border-radius:8px;background:var(--tl);color:var(--on);cursor:pointer}
+.btn:hover{background:var(--hv)}.btn.alt{background:#fff;color:var(--nv);border:1.5px solid var(--ln)}
+.btn.blanco{background:#fff;color:var(--nv)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+#hero{position:relative;background:var(--nv) url(img-familia.jpg) center 35%/cover no-repeat;min-height:min(78vh,640px);display:flex;align-items:center;padding:clamp(48px,7vw,96px) 0}
+#hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--nv) 92%,transparent) 0%,color-mix(in srgb,var(--nv) 70%,transparent) 45%,color-mix(in srgb,var(--nv) 10%,transparent) 100%)}
+#hero .wrap{position:relative;width:100%}
+#hero h1{color:#fff}#hero .lede{color:#fff}#hero p.sub{color:rgba(255,255,255,.82)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}#hero::before{background:color-mix(in srgb,var(--nv) 80%,transparent)}}
+.lede{font-size:20px;font-weight:500;max-width:34ch;margin-top:16px}
+.hero p.sub{color:var(--mu);max-width:52ch}
+.card{background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(40,30,20,.14);padding:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.chip{font:500 14px var(--mono);min-height:42px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ln);background:#fff;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--tl);border-color:var(--tl);color:var(--on)}
+.card .btn{width:100%;margin-top:14px}
+.demo{font-size:13px;color:var(--mu)}
+.gris{background:var(--g)}
+.ramos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px}
+.ramo{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(40,30,20,.08);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.ramo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.ramo .tx{padding:16px 18px 20px;display:flex;flex-direction:column;gap:6px}
+.ramo .tx span{font:500 14px var(--mono);color:var(--nv);margin-top:4px}
+.ramo:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(40,30,20,.14)}
+.ramo:focus-visible{outline:3px solid var(--tl)}
+
+.ramo small{color:var(--mu);font-size:14px}
+@media(prefers-reduced-motion:reduce){.ramo{transition:none}.ramo:hover{transform:none}}
+.azul{background:var(--bl)}
+.por{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center}
+@media(max-width:760px){.por{grid-template-columns:minmax(0,1fr)}}
+.ilus{border-radius:14px;overflow:hidden;background:var(--il);aspect-ratio:16/10}
+.ilus img{width:100%;height:100%;object-fit:cover;display:block}
+.checks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px}
+.checks li{display:flex;gap:12px;align-items:flex-start;font-size:17px}
+.checks svg{flex:none;width:26px;height:26px}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px;margin-top:28px;text-align:center}
+.num{width:40px;height:40px;border-radius:50%;background:var(--tl);color:var(--on);font:700 18px/40px var(--mono);margin:0 auto 10px}
+.pasos p{color:var(--mu);font-size:15px}
+.cta{background:var(--tl);color:var(--on)}
+.cta .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-block:28px}
+.cta h3{color:var(--on);font-size:22px}
+footer{background:var(--nv);color:rgba(255,255,255,.75);font-size:14px;text-align:center}
+footer .wrap{padding-block:26px}
+footer a{color:#fff;text-decoration:none;margin:0 8px}
+/* flujo */
+.steps{display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:0 0 22px;list-style:none}
+.steps li{padding:7px 14px;border-radius:20px;font-size:14px;font-weight:600;background:var(--g);color:var(--mu)}
+.steps li.on{background:var(--nv);color:#fff}.steps li.ok{background:var(--tl2);color:var(--tl)}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.price{font:700 clamp(38px,6.5vw,50px)/1 var(--mono);color:var(--nv);white-space:nowrap;margin:6px 0}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--tl)}
+.note{font-size:14px;color:var(--mu)}
+.chat{display:flex;flex-direction:column;height:min(66vh,580px)}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.msg{max-width:88%;padding:10px 14px;white-space:pre-wrap;border-radius:12px}
+.msg.ia{background:var(--tl2);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.yo{background:var(--nv);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.msg.sis{align-self:center;font-size:13px;color:var(--mu);background:none;text-align:center}
+form.send{display:flex;gap:8px;margin-top:12px}
+form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px solid var(--ln);border-radius:8px;resize:none;height:48px}
+.ficha{list-style:none;margin:12px 0 0;padding:0}
+.ficha li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.ficha li span:first-child{color:var(--mu)}
+.ficha li b{font-weight:600}
+.ficha li.vacio b{color:#a39d94;font-style:italic;font-weight:400}
+.bar{height:10px;background:var(--g);border-radius:6px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--tl);width:0;transition:width .4s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.tag{display:inline-block;background:var(--tl2);color:var(--tl);padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" style="fill:var(--tl)"/><path d="M17 24l5 5 9-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tu Agencia<small>Asesores productores de seguros</small></span></div>
+  <ul><li><a href="#ramos-sec" data-ir>Seguros</a></li><li><a href="#por" data-ir>Por qué nosotros</a></li><li><a href="#como" data-ir>Cómo funciona</a></li></ul>
+  <button class="btn" data-ir>Cotizar</button>
+</div></nav>
+
+<div id="inicio">
+<section class="band" id="hero"><div class="wrap hero">
+  <div>
+    <h1>Tu seguro bien cotizado, sin la incómoda espera</h1>
+    <p class="lede">Lo que realmente necesitas, sin cláusulas extras que te cuestan más y no usarás. Aquí el ritmo lo llevas tú.</p>
+    <p class="sub">Nuestro asistente arma contigo la ficha que piden las aseguradoras, y un asesor productor con credencial te devuelve la cotización comparada.</p>
+  </div>
+  <div class="card">
+    <h2>Cotiza tu seguro</h2>
+    <div class="chips" id="chips" role="group" aria-label="Qué quieres asegurar"></div>
+    <p class="note" id="cardinfo"></p>
+    <button class="btn" id="empezar">Empezar mi cotización</button>
+    <p class="demo" style="margin-top:12px">Prototipo: la agencia, el precio y los plazos son de ejemplo, y el pago es simulado.</p>
+  </div>
+</div></section>
+
+<section class="band gris" id="ramos-sec"><div class="wrap"><div class="ramos" id="ramos"></div></div></section>
+
+<section class="band azul" id="por"><div class="wrap por">
+  <div class="ilus"><img src="img-asesor.jpg" alt="Pareja conversando con un asesor"></div>
+  <div>
+    <h2>Por qué cotizar con nosotros</h2>
+    <ul class="checks">
+      <li><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" style="fill:var(--tl)"/><path d="M7.5 13.5l3.5 3.5 7.5-8" style="stroke:var(--on)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Solo las coberturas que vas a usar, explicadas sin letra pequeña.</li>
+      <li><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" style="fill:var(--tl)"/><path d="M7.5 13.5l3.5 3.5 7.5-8" style="stroke:var(--on)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Un asesor con credencial revisa cada cotización antes de enviártela.</li>
+      <li><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" style="fill:var(--tl)"/><path d="M7.5 13.5l3.5 3.5 7.5-8" style="stroke:var(--on)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Sin llamadas insistentes ni citas: respondes cuando puedes.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="como"><div class="wrap">
+  <h2 style="text-align:center">Cómo funciona</h2>
+  <div class="pasos">
+    <div><div class="num">1</div><h3>Cuéntanos qué necesitas</h3><p>Responde unas preguntas sencillas con nuestro asistente.</p></div>
+    <div><div class="num">2</div><h3>Un asesor compara por ti</h3><p>Revisa tu ficha y pide precios a varias aseguradoras.</p></div>
+    <div><div class="num">3</div><h3>Eliges y quedas protegido</h3><p>Recibes la comparación y decides con calma.</p></div>
+  </div>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <div><h3>¿Listo para proteger lo que importa?</h3><p style="margin:4px 0 0;opacity:.9">Empieza tu cotización hoy.</p></div>
+  <button class="btn blanco" data-ir>Cotizar ahora</button>
+</div></section>
+</div>
+
+<main id="flujo" class="band hide"><div class="wrap">
+  <ol class="steps" id="steps"><li data-s="1">1. Qué asegurar</li><li data-s="2">2. Pago</li><li data-s="3">3. Conversación</li><li data-s="4">4. Revisión del asesor</li></ol>
+
+<section id="p2" class="hide">
+  <div class="grid">
+    <div class="card">
+      <h2 id="p2t"></h2>
+      <p id="p2d" class="note"></p>
+      <h3 style="margin-top:18px">Lo que te vamos a preguntar</h3>
+      <ul id="p2l" style="padding-left:1.2em;margin:.5em 0"></ul>
+      <p class="note">No pedimos tu cédula ni datos bancarios en esta etapa. Si el asesor los necesita para emitir la póliza, te los pide él.</p>
+    </div>
+    <div class="card">
+      <p class="note">Consulta guiada y cotización comparada</p>
+      <div class="price" id="precio"></div>
+      <p class="note">Pago único con tarjeta emitida en Ecuador, vía Payphone.</p>
+      <label class="check"><input type="checkbox" id="c1"> <span>Entiendo que el asistente usa inteligencia artificial y que un asesor productor de seguros con credencial revisa la recomendación antes de enviármela.</span></label>
+      <label class="check"><input type="checkbox" id="c2"> <span id="c2t"></span></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn" id="pagar" disabled>Pagar con Payphone</button>
+        <button class="btn alt" id="volver1">Cambiar de seguro</button>
+      </div>
+      <p class="note" id="payst" style="margin-top:10px"></p>
+    </div>
+  </div>
+</section>
+
+<section id="p3" class="hide">
+  <div class="grid">
+    <div class="card chat">
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="send" id="send"><textarea id="txt" placeholder="Escribe tu respuesta…" aria-label="Tu respuesta"></textarea><button class="btn" id="env">Enviar</button></form>
+      <p class="note" id="cupo" style="margin-top:6px"></p>
+    </div>
+    <div class="card">
+      <h3>Tu ficha de riesgo</h3>
+      <div class="bar"><i id="barra"></i></div>
+      <p class="note" id="avance"></p>
+      <ul class="ficha" id="ficha"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="p4" class="hide">
+  <div class="grid">
+    <div class="card">
+      <span class="tag">Enviado al asesor</span>
+      <h2 style="margin:12px 0 8px">Tu ficha está completa</h2>
+      <p>Un asesor productor con credencial de la Superintendencia de Compañías la revisa, pide precios a las aseguradoras y te envía la comparación. Plazo de ejemplo: 24 horas hábiles.</p>
+      <h3 style="margin-top:18px">Lo que entendió el asistente</h3>
+      <p id="resumen"></p>
+      <h3 style="margin-top:18px">Coberturas que conviene comparar</h3>
+      <p id="cobert"></p>
+      <h3 style="margin-top:18px">Puntos que el asesor debe confirmar</h3>
+      <p id="alertas"></p>
+      <p class="note" style="margin-top:14px">Esta orientación la preparó una inteligencia artificial y no es una cotización ni una oferta de cobertura. El precio y las condiciones finales los da la aseguradora, a través del asesor.</p>
+      <button class="btn alt" id="reini" style="margin-top:12px">Empezar otra consulta</button>
+    </div>
+    <div class="card"><h3>Ficha que recibe la agencia</h3><ul class="ficha" id="ficha2"></ul></div>
+  </div>
+</section>
+</div></main>
+
+<footer><div class="wrap">Tu Agencia · Asesores productores de seguros (nombre de ejemplo)<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.</div></footer>
+<script>
+{
+const PRECIO = 9; // USD, de ejemplo: lo fija la agencia
+const MAX_TURNOS = 30; // tope de mensajes por consulta pagada, controla el gasto de IA
+const icon = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
+const RAMOS = {
+  auto:{n:"Auto",d:"Todo riesgo o responsabilidad civil para tu vehículo.",i:icon('<path d="M9 22l4-9h22l4 9h2a2 2 0 0 1 2 2v10H5V24a2 2 0 0 1 2-2z" style="fill:var(--tl)"/><path d="M15 15h18l3 7H12z" fill="#fff"/><circle cx="14" cy="35" r="5" style="fill:var(--nv)"/><circle cx="34" cy="35" r="5" style="fill:var(--nv)"/>'),
+    f:[["marca_modelo","Marca, modelo y versión",1],["anio","Año",1],["valor","Valor comercial aproximado (USD)",1],["uso","Uso (particular, trabajo, plataforma)",1],["ciudad","Ciudad donde circula",1],["conductor","Edad y años de licencia del conductor principal",1],["siniestros","Choques o robos en los últimos 3 años",1],["rastreo","Dispositivo de rastreo",1],["financiado","¿Está financiado o prendado?",1],["cobertura","Cobertura que busca (todo riesgo o solo terceros)",1],["accesorios","Accesorios no originales y su valor",0]]},
+  salud:{n:"Salud",d:"Asistencia médica para ti o tu familia.",i:icon('<rect x="6" y="6" width="36" height="36" rx="9" style="fill:var(--tl)"/><path d="M24 14v20M14 24h20" stroke="#fff" stroke-width="6" stroke-linecap="round"/>'),
+    f:[["personas","Personas a cubrir y sus edades",1],["ciudad","Ciudad de residencia",1],["iess","¿Tienen IESS u otro seguro hoy?",1],["preexistencias","Condiciones de salud preexistentes",1],["red","Clínicas u hospitales que prefieren",1],["maternidad","¿Planean un embarazo?",1],["deducible","Deducible preferido",0],["presupuesto","Presupuesto mensual (USD)",1]]},
+  vida:{n:"Vida",d:"Que tu familia no quede desprotegida.",i:icon('<path d="M24 42S6 31 6 18a10 10 0 0 1 18-6 10 10 0 0 1 18 6c0 13-18 24-18 24z" style="fill:var(--tl)"/>'),
+    f:[["edad","Edad",1],["fumador","¿Fuma?",1],["ocupacion","Ocupación",1],["dependientes","Personas que dependen de tus ingresos",1],["ingresos","Ingreso anual aproximado (USD)",1],["deudas","Deudas pendientes (hipoteca, créditos)",1],["suma","Suma asegurada que busca (USD)",1],["tipo","Solo protección o con ahorro",1],["plazo","Plazo de la cobertura",0]]},
+  hogar:{n:"Hogar",d:"Tu casa o departamento, y lo que hay dentro.",i:icon('<path d="M24 6L4 23h6v19h28V23h6z" style="fill:var(--tl)"/><rect x="20" y="29" width="8" height="13" fill="#fff"/>'),
+    f:[["tenencia","Propio o alquilado",1],["tipo","Casa o departamento",1],["ciudad","Ciudad y sector",1],["reconstruccion","Valor de reconstrucción del inmueble (USD)",1],["contenidos","Valor de los contenidos (USD)",1],["antiguedad","Año de construcción",1],["seguridad","Seguridad (guardianía, alarma, cerco)",1],["terremoto","¿Quiere cobertura de terremoto?",1],["hipoteca","¿Está hipotecado?",1]]}
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let ramo=null, datos={}, hist=[], turnos=0, sample=null, ocupado=false;
+
+$("ramos").innerHTML = Object.entries(RAMOS).map(([k,r])=>`<button class="ramo" data-k="${k}"><img src="img-${k}.jpg" alt="" loading="lazy"><div class="tx"><h3>Seguro de ${r.n.toLowerCase()}</h3><small>${r.d}</small><span>Cotizar →</span></div></button>`).join("");
+$("chips").innerHTML = Object.entries(RAMOS).map(([k,r],i)=>`<button type="button" class="chip${i?"":" on"}" data-k="${k}" aria-pressed="${!i}">${r.n}</button>`).join("");
+let elegido="auto";
+const pintaCard=()=>{const r=RAMOS[elegido];$("cardinfo").textContent=`${r.f.filter(f=>f[2]).length} preguntas, unos 5 minutos. Pago único de USD $ ${PRECIO}.`;};
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{elegido=c.dataset.k;document.querySelectorAll(".chip").forEach(x=>{x.classList.toggle("on",x===c);x.setAttribute("aria-pressed",x===c)});pintaCard();}));
+pintaCard();
+$("empezar").addEventListener("click",()=>elegir(elegido));
+document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();const id=(b.getAttribute("href")||"#hero").slice(1);paso(1);setTimeout(()=>$(id).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}),0);}));
+$("precio").textContent = `USD $ ${PRECIO}`;
+
+function paso(n){
+  $("inicio").classList.toggle("hide",n!==1); $("flujo").classList.toggle("hide",n===1);
+  ["p2","p3","p4"].forEach((p,i)=>$(p).classList.toggle("hide",i!==n-2));
+  document.querySelectorAll("#steps li").forEach(li=>{const s=+li.dataset.s;li.className=s===n?"on":s<n?"ok":"";});
+  window.scrollTo({top:0});
+}
+document.querySelectorAll(".ramo").forEach(b=>b.addEventListener("click",()=>elegir(b.dataset.k)));
+function elegir(k){
+  ramo=k; const r=RAMOS[ramo];
+  $("p2t").textContent=`Seguro de ${r.n.toLowerCase()}`; $("p2d").textContent=r.d;
+  $("p2l").innerHTML=r.f.map(f=>`<li>${esc(f[1])}${f[2]?"":" (opcional)"}</li>`).join("");
+  $("c2t").textContent = ramo==="salud"
+    ? "Autorizo de forma explícita el tratamiento de mis datos de salud, que son datos sensibles, solo para cotizar este seguro (LOPDP, art. 26)."
+    : "Autorizo el tratamiento de mis datos para cotizar este seguro, conforme a la política de privacidad (LOPDP).";
+  $("c1").checked=$("c2").checked=false; $("pagar").disabled=true; $("payst").textContent="";
+  paso(2);
+}
+const habilita=()=>$("pagar").disabled=!($("c1").checked&&$("c2").checked);
+$("c1").addEventListener("change",habilita); $("c2").addEventListener("change",habilita);
+$("volver1").addEventListener("click",()=>paso(1));
+
+$("pagar").addEventListener("click",()=>{
+  $("pagar").disabled=true; $("payst").textContent="Procesando el pago simulado…";
+  setTimeout(()=>{ $("payst").textContent="Pago aprobado (simulado)."; iniciarChat(); },900);
+});
+
+function pintaFicha(el){
+  const r=RAMOS[ramo];
+  el.innerHTML=r.f.map(([k,l])=>{const v=datos[k];return `<li class="${v?"":"vacio"}"><span>${esc(l)}</span><b>${v?esc(v):"pendiente"}</b></li>`}).join("");
+  const req=r.f.filter(f=>f[2]), ok=req.filter(f=>datos[f[0]]).length;
+  $("barra").style.width=`${Math.round(ok/req.length*100)}%`;
+  $("avance").textContent=`${ok} de ${req.length} datos necesarios`;
+}
+function burbuja(t,c){const d=document.createElement("div");d.className="msg "+c;d.textContent=t;$("log").appendChild(d);$("log").scrollTop=1e9;return d;}
+
+function instrucciones(){
+  const r=RAMOS[ramo];
+  return `Eres el asistente de una agencia asesora productora de seguros en Ecuador. Ayudas a una persona a armar su ficha para cotizar un seguro de ${r.n.toLowerCase()}.
+Reglas:
+- Habla en español de Ecuador, de tú, con calidez y frases cortas. Una sola pregunta por mensaje.
+- Explica en una línea por qué cada dato importa para el precio o la cobertura.
+- Nunca des precios, primas ni nombres de aseguradoras, y nunca prometas que algo queda cubierto: eso lo confirma el asesor con la aseguradora.
+- No pidas cédula, nombres completos, direcciones exactas ni datos bancarios.
+- Cada vez que la persona te dé un dato, guárdalo con la herramienta guardar_dato, resumido en pocas palabras. Si una respuesta cubre varios datos, guárdalos todos.
+- Si un dato es ambiguo o poco realista, repregunta con amabilidad.
+- Cuando estén todos los datos necesarios, llama a finalizar y despídete en una línea.
+Datos (id: descripción; * = necesario): ${r.f.map(f=>`${f[0]}: ${f[1]}${f[2]?" *":""}`).join("; ")}.`;
+}
+const TOOLS=()=>[
+  {name:"guardar_dato",description:"Guarda un dato de la ficha de riesgo.",
+   inputSchema:{type:"object",properties:{campo:{type:"string",enum:RAMOS[ramo].f.map(f=>f[0])},valor:{type:"string"}},required:["campo","valor"]},
+   execute:({campo,valor})=>{ if(!RAMOS[ramo].f.some(f=>f[0]===campo)) throw new Error("campo desconocido"); datos[campo]=String(valor).slice(0,200); pintaFicha($("ficha")); return {ok:true,faltan:RAMOS[ramo].f.filter(f=>f[2]&&!datos[f[0]]).map(f=>f[0])}; }},
+  {name:"finalizar",description:"Cierra la consulta cuando estén todos los datos necesarios.",
+   inputSchema:{type:"object",properties:{resumen:{type:"string",description:"Perfil de la persona en 2 o 3 frases."},coberturas:{type:"string",description:"Coberturas que conviene comparar y por qué, sin precios."},alertas:{type:"string",description:"Datos dudosos o puntos que el asesor debe confirmar."}},required:["resumen","coberturas","alertas"]},
+   execute:(a)=>{ const falta=RAMOS[ramo].f.filter(f=>f[2]&&!datos[f[0]]); if(falta.length) throw new Error("Faltan datos: "+falta.map(f=>f[0]).join(", ")); setTimeout(()=>cerrar(a),1200); return {ok:true}; }}
+];
+
+async function iniciarChat(){
+  datos={}; hist=[]; turnos=0; $("log").innerHTML=""; pintaFicha($("ficha")); paso(3);
+  try{ sample = await claude.use("sample"); }catch(e){ sample=null; }
+  if(!sample){ burbuja("El asistente con IA no está disponible en esta vista. En la versión publicada lo atiende el servidor de la agencia.","sis"); return; }
+  burbuja("Este asistente usa inteligencia artificial. Un asesor con credencial revisa todo antes de enviarte la cotización.","sis");
+  await turno("Hola, quiero cotizar.");
+}
+
+async function turno(texto){
+  if(ocupado) return; ocupado=true; $("env").disabled=true;
+  turnos++; $("cupo").textContent=`Mensaje ${turnos} de ${MAX_TURNOS}`;
+  hist.push({role:"user",content:texto});
+  const msgs=hist.map(m=>({...m}));
+  const ult=msgs.length-1;
+  msgs[ult].content=`[Ficha actual: ${JSON.stringify(datos)}]\nMensaje de la persona: ${msgs[ult].content}`;
+  msgs[0].content=`${instrucciones()}\n\n${msgs[0].content}`;
+  const b=burbuja("…","ia");
+  try{
+    const r=await sample(msgs,{tools:TOOLS(),cache:false,onText:({text})=>{b.textContent=text||"…";$("log").scrollTop=1e9;}});
+    b.textContent=r.text||"Listo."; hist.push({role:"assistant",content:r.text||"Listo."});
+  }catch(e){
+    b.remove(); hist.pop(); turnos--;
+    burbuja(e&&e.code==="rate_limited"?"Hay mucha demanda. Espera un momento y vuelve a enviar.":e&&e.code==="not_granted"?"El asistente no tiene permiso en esta vista.":"No pude responder. Intenta otra vez.","sis");
+  }
+  ocupado=false; $("env").disabled=turnos>=MAX_TURNOS;
+  if(turnos>=MAX_TURNOS) burbuja("Llegaste al tope de mensajes de esta consulta. Un asesor completará los datos que falten contigo.","sis");
+}
+$("send").addEventListener("submit",e=>{e.preventDefault();const t=$("txt").value.trim();if(!t)return;$("txt").value="";burbuja(t,"yo");turno(t.slice(0,800));});
+$("txt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").requestSubmit();}});
+
+function cerrar(a){
+  $("resumen").textContent=a.resumen; $("cobert").textContent=a.coberturas; $("alertas").textContent=a.alertas;
+  pintaFicha($("ficha2")); paso(4);
+}
+$("reini").addEventListener("click",()=>paso(1));
+paso(1);
+}
+</script>
+</body>
+</html>
