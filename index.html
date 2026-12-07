@@ -77,6 +77,12 @@ footer{background:var(--nv);color:rgba(255,255,255,.75);font-size:14px;text-alig
 footer .wrap{padding-block:26px}
 footer a{color:#fff;text-decoration:none;margin:0 8px}
 /* flujo */
+#flujo{position:relative;background:var(--nv) center/cover no-repeat;min-height:calc(100vh - 68px)}
+#flujo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--nv) 78%,transparent),color-mix(in srgb,var(--nv) 52%,transparent))}
+#flujo>.wrap{position:relative}
+#flujo .steps li{background:rgba(255,255,255,.9)}
+#flujo .steps li.on{background:var(--tl);color:var(--on)}
+#flujo .steps li.ok{background:var(--tl2);color:var(--nv)}
 .steps{display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:0 0 22px;list-style:none}
 .steps li{padding:7px 14px;border-radius:20px;font-size:14px;font-weight:600;background:var(--g);color:var(--mu)}
 .steps li.on{background:var(--nv);color:#fff}.steps li.ok{background:var(--tl2);color:var(--tl)}
@@ -104,6 +110,8 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 .bar{height:10px;background:var(--g);border-radius:6px;margin-top:12px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--tl);width:0;transition:width .4s}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.lbl{display:block;font-weight:600;margin:14px 0 4px;font-size:15px}
+.inp{width:100%;padding:11px 12px;border:1.5px solid var(--ln);border-radius:8px;font:inherit;font-size:16px;background:#fff}
 .tag{display:inline-block;background:var(--tl2);color:var(--tl);padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700}
 .hide{display:none!important}
 </style>
@@ -208,17 +216,35 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 <section id="p4" class="hide">
   <div class="grid">
     <div class="card">
-      <span class="tag">Ficha lista</span>
-      <h2 style="margin:12px 0 8px">Tu ficha está completa</h2>
-      <p>Siguiente paso: un asesor productor de seguros con credencial revisa esta ficha, pide precios a las aseguradoras y te envía la comparación. En esta versión de prueba, el envío de la ficha al asesor todavía no está conectado.</p>
-      <h3 style="margin-top:18px">Lo que entendió el asistente</h3>
+      <div id="contacto">
+        <span class="tag">Último paso</span>
+        <h2 style="margin:12px 0 8px">¿Cómo te contactamos?</h2>
+        <p>Tu ficha está completa. Déjanos tus datos para que el asesor te envíe las propuestas.</p>
+        <form id="fcont">
+          <label class="lbl" for="cnom">Nombre</label><input class="inp" id="cnom" autocomplete="name" maxlength="80" required>
+          <label class="lbl" for="ctel">Teléfono celular</label><input class="inp" id="ctel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required>
+          <label class="lbl" for="cmail">Correo electrónico</label><input class="inp" id="cmail" type="email" autocomplete="email" maxlength="120" required>
+          <fieldset style="border:0;padding:0;margin:14px 0 0"><legend class="lbl" style="padding:0">¿Por dónde prefieres recibir las propuestas?</legend>
+            <label class="check"><input type="radio" name="canal" value="whatsapp" checked> <span>WhatsApp</span></label>
+            <label class="check"><input type="radio" name="canal" value="correo"> <span>Correo electrónico</span></label>
+          </fieldset>
+          <button class="btn" id="cenv">Enviar mis datos</button>
+          <p class="note" id="cst" style="margin-top:10px"></p>
+        </form>
+      </div>
+      <div id="fin" class="hide">
+        <span class="tag">Proceso finalizado</span>
+        <h2 style="margin:12px 0 8px">Listo, nos comunicaremos contigo</h2>
+        <p id="fint"></p>
+        <p class="note" style="margin-top:14px">La orientación la preparó una inteligencia artificial y no es una cotización ni una oferta de cobertura. El precio y las condiciones finales los da la aseguradora, a través del asesor.</p>
+        <button class="btn alt" id="reini" style="margin-top:12px">Empezar otra consulta</button>
+      </div>
+      <h3 style="margin-top:22px">Lo que entendió el asistente</h3>
       <p id="resumen"></p>
       <h3 style="margin-top:18px">Coberturas que conviene comparar</h3>
       <p id="cobert"></p>
       <h3 style="margin-top:18px">Puntos que el asesor debe confirmar</h3>
       <p id="alertas"></p>
-      <p class="note" style="margin-top:14px">Esta orientación la preparó una inteligencia artificial y no es una cotización ni una oferta de cobertura. El precio y las condiciones finales los da la aseguradora, a través del asesor.</p>
-      <button class="btn alt" id="reini" style="margin-top:12px">Empezar otra consulta</button>
     </div>
     <div class="card"><h3>Ficha que recibe la agencia</h3><ul class="ficha" id="ficha2"></ul></div>
   </div>
@@ -262,7 +288,7 @@ function paso(n){
 }
 document.querySelectorAll(".ramo").forEach(b=>b.addEventListener("click",()=>elegir(b.dataset.k)));
 function elegir(k){
-  ramo=k; const r=RAMOS[ramo];
+  ramo=k; const r=RAMOS[ramo]; $("flujo").style.backgroundImage=`url(img-${k}.jpg)`;
   $("p2t").textContent=`Seguro de ${r.n.toLowerCase()}`; $("p2d").textContent=r.d;
   $("p2l").innerHTML=r.f.map(f=>`<li>${esc(f[1])}${f[2]?"":" (opcional)"}</li>`).join("");
   $("c2t").textContent = ramo==="salud"
@@ -319,10 +345,23 @@ async function turno(texto){
 $("send").addEventListener("submit",e=>{e.preventDefault();const t=$("txt").value.trim();if(!t)return;$("txt").value="";burbuja(t,"yo");turno(t.slice(0,800));});
 $("txt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").requestSubmit();}});
 
+let cierre=null;
 function cerrar(a){
-  $("resumen").textContent=a.resumen; $("cobert").textContent=a.coberturas; $("alertas").textContent=a.alertas;
+  cierre=a; $("resumen").textContent=a.resumen; $("cobert").textContent=a.coberturas; $("alertas").textContent=a.alertas;
+  $("contacto").classList.remove("hide"); $("fin").classList.add("hide"); $("cst").textContent=""; $("cenv").disabled=false;
   pintaFicha($("ficha2")); paso(4);
 }
+$("fcont").addEventListener("submit",async e=>{
+  e.preventDefault(); $("cenv").disabled=true; $("cst").textContent="Enviando…";
+  const canal=document.querySelector("input[name=canal]:checked").value;
+  const contacto={nombre:$("cnom").value.trim(),telefono:$("ctel").value.trim(),correo:$("cmail").value.trim(),canal};
+  try{
+    const r=await fetch(API.replace("/chat","/ficha"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codigo,ramo,datos,final:cierre,contacto})});
+    const j=await r.json(); if(!j.ok) throw new Error(j.error||"error");
+    $("fint").textContent=`Recibimos tu ficha y tus datos. Un asesor productor de seguros con credencial la revisará y te enviará las propuestas por ${canal==="whatsapp"?"WhatsApp":"correo electrónico"}.`;
+    $("contacto").classList.add("hide"); $("fin").classList.remove("hide"); window.scrollTo({top:0});
+  }catch(err){ $("cenv").disabled=false; $("cst").textContent="No pudimos enviar tus datos. Intenta otra vez."; }
+});
 $("reini").addEventListener("click",()=>paso(1));
 paso(1);
 }

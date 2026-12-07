@@ -2,7 +2,7 @@
 // Un solo archivo, sin dependencias: se edita en el panel de Cloudflare, que no empaqueta npm,
 // por eso llama a la API de Anthropic con fetch en lugar del SDK.
 // Secretos: ANTHROPIC_API_KEY (cuenta de Carlo), CODIGOS (códigos de acceso separados por coma).
-// KV: GASTO (contador diario de mensajes). El Worker no guarda conversaciones ni datos personales.
+// KV: GASTO (contador diario de mensajes y fichas terminadas con su contacto). No guarda conversaciones.
 
 const MODELO = "claude-opus-5-5";
 const MAX_TURNOS = 30;          // mensajes de la persona por consulta
@@ -48,8 +48,9 @@ const json = (req, data, status = 200) => new Response(JSON.stringify(data), {
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
-    if (req.method !== "POST" || new URL(req.url).pathname !== "/chat") return json(req, { error: "ruta" }, 404);
-    try { return await chat(req, await req.json(), env); }
+    const ruta = new URL(req.url).pathname;
+    if (req.method !== "POST" || (ruta !== "/chat" && ruta !== "/ficha")) return json(req, { error: "ruta" }, 404);
+    try { return await (ruta === "/chat" ? chat : ficha)(req, await req.json(), env); }
     catch (e) { console.error(e && e.stack || e); return json(req, { error: "interno" }, 500); }
   },
 };
@@ -57,6 +58,24 @@ export default {
 const codigoValido = (env, c) => typeof c === "string" && c.length >= 4 &&
   String(env.CODIGOS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean).includes(c.trim().toLowerCase());
 const faltan = (ramo, datos) => RAMOS[ramo].f.filter(f => f[2] && !datos[f[0]]).map(f => f[0]);
+
+// Guarda la ficha terminada y el contacto en KV (clave "ficha:fecha:azar") para que la agencia la revise.
+async function ficha(req, body, env) {
+  const { codigo, ramo } = body || {};
+  if (!codigoValido(env, codigo)) return json(req, { error: "codigo" }, 401);
+  if (!RAMOS[ramo]) return json(req, { error: "datos" }, 400);
+  const lim = (v, n) => typeof v === "string" ? v.trim().slice(0, n) : "";
+  const c = body.contacto || {}, f = body.final || {}, datos = {};
+  for (const k of RAMOS[ramo].f.map(x => x[0])) if (body.datos && body.datos[k]) datos[k] = lim(body.datos[k], 200);
+  const contacto = { nombre: lim(c.nombre, 80), telefono: lim(c.telefono, 30), correo: lim(c.correo, 120),
+    canal: c.canal === "correo" ? "correo" : "whatsapp" };
+  if (!contacto.telefono && !contacto.correo) return json(req, { error: "datos" }, 400);
+  const fecha = new Date().toISOString();
+  const registro = { fecha, ramo, contacto, datos,
+    final: { resumen: lim(f.resumen, 2000), coberturas: lim(f.coberturas, 2000), alertas: lim(f.alertas, 2000) } };
+  await env.GASTO.put("ficha:" + fecha + ":" + Math.random().toString(36).slice(2, 8), JSON.stringify(registro));
+  return json(req, { ok: true });
+}
 
 async function chat(req, body, env) {
   const { codigo, ramo, texto } = body || {};
