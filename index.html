@@ -187,10 +187,11 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
     <div class="card">
       <p class="note">Consulta guiada y cotización comparada</p>
       <div class="price" id="precio"></div>
-      <p class="note">Durante la etapa de prueba se entra con el código de acceso que te entregó la agencia. El pago con tarjeta todavía no está activo.</p>
+      <p class="note">Estamos en etapa de prueba: por ahora se entra solo con un código de acceso y el pago con tarjeta todavía no está activo.</p>
       <label for="codigo" style="display:block;font-weight:600;margin:12px 0 4px">Código de acceso</label>
       <input class="inp" id="codigo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40">
-      <label class="check"><input type="checkbox" id="c1"> <span>Entiendo que el asistente usa inteligencia artificial y que un asesor productor de seguros con credencial revisa la recomendación antes de enviármela, y acepto los <a href="terminos.html" target="_blank" rel="noopener">términos y condiciones</a>.</span></label>
+      <p class="note" style="margin-top:6px"><b>¿No tienes un código?</b> Sin él no se puede empezar. Pídeselo a la persona que te compartió este enlace.</p>
+      <label class="check"><input type="checkbox" id="c1"> <span>Sé que me atiende una inteligencia artificial y que un asesor productor de seguros revisa el resultado antes de enviármelo. Acepto los <a href="terminos.html" target="_blank" rel="noopener">términos y condiciones</a>.</span></label>
       <label class="check"><input type="checkbox" id="c2"> <span id="c2t"></span></label>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
         <button class="btn" id="pagar" disabled>Empezar la consulta</button>
@@ -346,7 +347,7 @@ async function turno(texto){
   try{
     const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codigo,ramo,datos,hist,texto})});
     const j=await r.json();
-    if(j.error==="codigo"){ ocupado=false; paso(2); habilita(); $("payst").textContent="Ese código no es válido. Revísalo o pide uno a la agencia."; return; }
+    if(j.error==="codigo"){ ocupado=false; paso(2); habilita(); $("payst").textContent="Ese código no es válido. Revisa que esté bien escrito o pide uno a la persona que te compartió este enlace."; return; }
     if(j.error){ b.remove(); burbuja(ERR[j.error]||"No pude responder. Intenta otra vez.","sis"); fin=j.error==="tope_mensajes"||j.error==="cupo_diario"; }
     else{
       datos=j.datos||datos; pintaFicha($("ficha")); b.textContent=limpio(j.texto); $("log").scrollTop=b.offsetTop-$("log").offsetTop;
