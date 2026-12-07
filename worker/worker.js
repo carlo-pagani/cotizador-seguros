@@ -77,7 +77,7 @@ async function chat(req, body, env) {
   await env.GASTO.put(dia, String(usados + 1), { expirationTtl: 172800 });
 
   const mensajes = [...hist, { role: "user",
-    content: `[Ficha actual: ${JSON.stringify(datos)}]\n${String(texto || "").slice(0, 800) || "Hola, quiero cotizar."}` }];
+    content: "[Ficha actual: " + JSON.stringify(datos) + "] " + (String(texto || "").slice(0, 800) || "Hola, quiero cotizar.") }];
   if (mensajes[0].role !== "user") mensajes.shift();
 
   const tools = [
@@ -109,7 +109,7 @@ async function chat(req, body, env) {
     const m = await r.json();
     if (m.stop_reason === "refusal") return json(req, { error: "rechazo" }, 200);
     mensajes.push({ role: "assistant", content: m.content });
-    const t = m.content.filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+    const t = m.content.filter(b => b.type === "text").map(b => b.text).join(String.fromCharCode(10)).trim();
     if (t) textoIA = t;
     if (m.stop_reason !== "tool_use") break;
     const resultados = [];

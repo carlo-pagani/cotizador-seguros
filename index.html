@@ -159,7 +159,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 </div>
 
 <main id="flujo" class="band hide"><div class="wrap">
-  <ol class="steps" id="steps"><li data-s="1">1. Qué asegurar</li><li data-s="2">2. Pago</li><li data-s="3">3. Conversación</li><li data-s="4">4. Revisión del asesor</li></ol>
+  <ol class="steps" id="steps"><li data-s="1">1. Qué asegurar</li><li data-s="2">2. Acceso</li><li data-s="3">3. Conversación</li><li data-s="4">4. Revisión del asesor</li></ol>
 
 <section id="p2" class="hide">
   <div class="grid">
@@ -173,11 +173,13 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
     <div class="card">
       <p class="note">Consulta guiada y cotización comparada</p>
       <div class="price" id="precio"></div>
-      <p class="note">Pago único con tarjeta emitida en Ecuador, vía Payphone.</p>
+      <p class="note">Durante la etapa de prueba se entra con el código de acceso que te entregó la agencia. El pago con tarjeta todavía no está activo.</p>
+      <label for="codigo" style="display:block;font-weight:600;margin:12px 0 4px">Código de acceso</label>
+      <input id="codigo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" style="width:100%;padding:10px 12px;border:1px solid var(--bl);border-radius:8px;font:inherit;background:#fff">
       <label class="check"><input type="checkbox" id="c1"> <span>Entiendo que el asistente usa inteligencia artificial y que un asesor productor de seguros con credencial revisa la recomendación antes de enviármela.</span></label>
       <label class="check"><input type="checkbox" id="c2"> <span id="c2t"></span></label>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn" id="pagar" disabled>Pagar con Payphone</button>
+        <button class="btn" id="pagar" disabled>Empezar la consulta</button>
         <button class="btn alt" id="volver1">Cambiar de seguro</button>
       </div>
       <p class="note" id="payst" style="margin-top:10px"></p>
@@ -225,7 +227,6 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 <script>
 {
 const PRECIO = 9; // USD, de ejemplo: lo fija la agencia
-const MAX_TURNOS = 30; // tope de mensajes por consulta pagada, controla el gasto de IA
 const icon = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
 const RAMOS = {
   auto:{n:"Auto",d:"Todo riesgo o responsabilidad civil para tu vehículo.",i:icon('<path d="M9 22l4-9h22l4 9h2a2 2 0 0 1 2 2v10H5V24a2 2 0 0 1 2-2z" style="fill:var(--tl)"/><path d="M15 15h18l3 7H12z" fill="#fff"/><circle cx="14" cy="35" r="5" style="fill:var(--nv)"/><circle cx="34" cy="35" r="5" style="fill:var(--nv)"/>'),
@@ -239,12 +240,12 @@ const RAMOS = {
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let ramo=null, datos={}, hist=[], turnos=0, sample=null, ocupado=false;
+let ramo=null, datos={}, hist=[], turnos=0, codigo="", ocupado=false;
 
 $("ramos").innerHTML = Object.entries(RAMOS).map(([k,r])=>`<button class="ramo" data-k="${k}"><img src="img-${k}.jpg" alt="" loading="lazy"><div class="tx"><h3>Seguro de ${r.n.toLowerCase()}</h3><small>${r.d}</small><span>Cotizar →</span></div></button>`).join("");
 $("chips").innerHTML = Object.entries(RAMOS).map(([k,r],i)=>`<button type="button" class="chip${i?"":" on"}" data-k="${k}" aria-pressed="${!i}">${r.n}</button>`).join("");
 let elegido="auto";
-const pintaCard=()=>{const r=RAMOS[elegido];$("cardinfo").textContent=`${r.f.filter(f=>f[2]).length} preguntas, unos 5 minutos. Pago único de USD $ ${PRECIO}.`;};
+const pintaCard=()=>{const r=RAMOS[elegido];$("cardinfo").textContent=`${r.f.filter(f=>f[2]).length} preguntas, unos 5 minutos. Acceso con código durante la prueba.`;};
 document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{elegido=c.dataset.k;document.querySelectorAll(".chip").forEach(x=>{x.classList.toggle("on",x===c);x.setAttribute("aria-pressed",x===c)});pintaCard();}));
 pintaCard();
 $("empezar").addEventListener("click",()=>elegir(elegido));
@@ -265,17 +266,14 @@ function elegir(k){
   $("c2t").textContent = ramo==="salud"
     ? "Autorizo de forma explícita el tratamiento de mis datos de salud, que son datos sensibles, solo para cotizar este seguro (LOPDP, art. 26)."
     : "Autorizo el tratamiento de mis datos para cotizar este seguro, conforme a la política de privacidad (LOPDP).";
-  $("c1").checked=$("c2").checked=false; $("pagar").disabled=true; $("payst").textContent="";
+  $("c1").checked=$("c2").checked=false; $("pagar").disabled=true; $("pagar").textContent="Empezar la consulta"; $("payst").textContent="";
   paso(2);
 }
-const habilita=()=>$("pagar").disabled=!($("c1").checked&&$("c2").checked);
-$("c1").addEventListener("change",habilita); $("c2").addEventListener("change",habilita);
+const habilita=()=>$("pagar").disabled=!($("c1").checked&&$("c2").checked&&$("codigo").value.trim().length>=4);
+$("c1").addEventListener("change",habilita); $("c2").addEventListener("change",habilita); $("codigo").addEventListener("input",habilita);
 $("volver1").addEventListener("click",()=>paso(1));
 
-$("pagar").addEventListener("click",()=>{
-  $("pagar").disabled=true; $("payst").textContent="Procesando el pago simulado…";
-  setTimeout(()=>{ $("payst").textContent="Pago aprobado (simulado)."; iniciarChat(); },900);
-});
+$("pagar").addEventListener("click",()=>{ $("pagar").disabled=true; $("payst").textContent=""; codigo=$("codigo").value.trim(); iniciarChat(); });
 
 function pintaFicha(el){
   const r=RAMOS[ramo];
@@ -286,54 +284,35 @@ function pintaFicha(el){
 }
 function burbuja(t,c){const d=document.createElement("div");d.className="msg "+c;d.textContent=t;$("log").appendChild(d);$("log").scrollTop=1e9;return d;}
 
-function instrucciones(){
-  const r=RAMOS[ramo];
-  return `Eres el asistente de una agencia asesora productora de seguros en Ecuador. Ayudas a una persona a armar su ficha para cotizar un seguro de ${r.n.toLowerCase()}.
-Reglas:
-- Habla en español de Ecuador, de tú, con calidez y frases cortas. Una sola pregunta por mensaje.
-- Explica en una línea por qué cada dato importa para el precio o la cobertura.
-- Nunca des precios, primas ni nombres de aseguradoras, y nunca prometas que algo queda cubierto: eso lo confirma el asesor con la aseguradora.
-- No pidas cédula, nombres completos, direcciones exactas ni datos bancarios.
-- Cada vez que la persona te dé un dato, guárdalo con la herramienta guardar_dato, resumido en pocas palabras. Si una respuesta cubre varios datos, guárdalos todos.
-- Si un dato es ambiguo o poco realista, repregunta con amabilidad.
-- Cuando estén todos los datos necesarios, llama a finalizar y despídete en una línea.
-Datos (id: descripción; * = necesario): ${r.f.map(f=>`${f[0]}: ${f[1]}${f[2]?" *":""}`).join("; ")}.`;
-}
-const TOOLS=()=>[
-  {name:"guardar_dato",description:"Guarda un dato de la ficha de riesgo.",
-   inputSchema:{type:"object",properties:{campo:{type:"string",enum:RAMOS[ramo].f.map(f=>f[0])},valor:{type:"string"}},required:["campo","valor"]},
-   execute:({campo,valor})=>{ if(!RAMOS[ramo].f.some(f=>f[0]===campo)) throw new Error("campo desconocido"); datos[campo]=String(valor).slice(0,200); pintaFicha($("ficha")); return {ok:true,faltan:RAMOS[ramo].f.filter(f=>f[2]&&!datos[f[0]]).map(f=>f[0])}; }},
-  {name:"finalizar",description:"Cierra la consulta cuando estén todos los datos necesarios.",
-   inputSchema:{type:"object",properties:{resumen:{type:"string",description:"Perfil de la persona en 2 o 3 frases."},coberturas:{type:"string",description:"Coberturas que conviene comparar y por qué, sin precios."},alertas:{type:"string",description:"Datos dudosos o puntos que el asesor debe confirmar."}},required:["resumen","coberturas","alertas"]},
-   execute:(a)=>{ const falta=RAMOS[ramo].f.filter(f=>f[2]&&!datos[f[0]]); if(falta.length) throw new Error("Faltan datos: "+falta.map(f=>f[0]).join(", ")); setTimeout(()=>cerrar(a),1200); return {ok:true}; }}
-];
+const API="https://cotizador-seguros.carlo-pagani.workers.dev/chat";
+const ERR={tope_mensajes:"Llegaste al tope de mensajes de esta consulta. Un asesor completará los datos que falten contigo.",
+  cupo_diario:"Hoy se alcanzó el cupo de consultas. Vuelve mañana, por favor.",
+  ocupado:"Hay mucha demanda. Espera un momento y vuelve a enviar.",
+  rechazo:"No puedo ayudarte con ese mensaje. Escríbelo de otra forma, por favor."};
 
 async function iniciarChat(){
-  datos={}; hist=[]; turnos=0; $("log").innerHTML=""; pintaFicha($("ficha")); paso(3);
-  try{ sample = await claude.use("sample"); }catch(e){ sample=null; }
-  if(!sample){ burbuja("El asistente con IA no está disponible en esta vista. En la versión publicada lo atiende el servidor de la agencia.","sis"); return; }
+  datos={}; hist=[]; turnos=0; $("log").innerHTML=""; $("cupo").textContent=""; pintaFicha($("ficha")); paso(3);
   burbuja("Este asistente usa inteligencia artificial. Un asesor con credencial revisa todo antes de enviarte la cotización.","sis");
   await turno("Hola, quiero cotizar.");
 }
 
 async function turno(texto){
   if(ocupado) return; ocupado=true; $("env").disabled=true;
-  turnos++; $("cupo").textContent=`Mensaje ${turnos} de ${MAX_TURNOS}`;
-  hist.push({role:"user",content:texto});
-  const msgs=hist.map(m=>({...m}));
-  const ult=msgs.length-1;
-  msgs[ult].content=`[Ficha actual: ${JSON.stringify(datos)}]\nMensaje de la persona: ${msgs[ult].content}`;
-  msgs[0].content=`${instrucciones()}\n\n${msgs[0].content}`;
-  const b=burbuja("…","ia");
+  const b=burbuja("…","ia"); let fin=false;
   try{
-    const r=await sample(msgs,{tools:TOOLS(),cache:false,onText:({text})=>{b.textContent=text||"…";$("log").scrollTop=1e9;}});
-    b.textContent=r.text||"Listo."; hist.push({role:"assistant",content:r.text||"Listo."});
-  }catch(e){
-    b.remove(); hist.pop(); turnos--;
-    burbuja(e&&e.code==="rate_limited"?"Hay mucha demanda. Espera un momento y vuelve a enviar.":e&&e.code==="not_granted"?"El asistente no tiene permiso en esta vista.":"No pude responder. Intenta otra vez.","sis");
-  }
-  ocupado=false; $("env").disabled=turnos>=MAX_TURNOS;
-  if(turnos>=MAX_TURNOS) burbuja("Llegaste al tope de mensajes de esta consulta. Un asesor completará los datos que falten contigo.","sis");
+    const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codigo,ramo,datos,hist,texto})});
+    const j=await r.json();
+    if(j.error==="codigo"){ ocupado=false; paso(2); habilita(); $("payst").textContent="Ese código no es válido. Revísalo o pide uno a la agencia."; return; }
+    if(j.error){ b.remove(); burbuja(ERR[j.error]||"No pude responder. Intenta otra vez.","sis"); fin=j.error==="tope_mensajes"||j.error==="cupo_diario"; }
+    else{
+      datos=j.datos||datos; pintaFicha($("ficha")); b.textContent=j.texto;
+      hist.push({role:"user",content:texto},{role:"assistant",content:j.texto});
+      turnos=j.turnos; $("cupo").textContent=`Mensaje ${turnos} de ${j.max}`;
+      if(j.final){ fin=true; setTimeout(()=>cerrar(j.final),1200); }
+      else if(turnos>=j.max){ fin=true; burbuja(ERR.tope_mensajes,"sis"); }
+    }
+  }catch(e){ b.remove(); burbuja("No pude conectar con el asistente. Revisa tu conexión e intenta otra vez.","sis"); }
+  ocupado=false; $("env").disabled=fin;
 }
 $("send").addEventListener("submit",e=>{e.preventDefault();const t=$("txt").value.trim();if(!t)return;$("txt").value="";burbuja(t,"yo");turno(t.slice(0,800));});
 $("txt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").requestSubmit();}});
