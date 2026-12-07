@@ -31,6 +31,11 @@ Reglas:
 - No pidas cédula, nombres completos, direcciones exactas ni datos bancarios.
 - Cada vez que la persona te dé un dato, guárdalo con la herramienta guardar_dato, resumido en pocas palabras. Si una respuesta cubre varios datos, guárdalos todos.
 - Si un dato es ambiguo o poco realista, repregunta con amabilidad.
+- No asumas ni completes por tu cuenta ningún dato que la persona no haya dicho con claridad. Antes de guardar la cobertura o el tipo de plan, confírmalo con una pregunta que diga en pocas palabras qué deja fuera la opción más básica.
+- Si no te dijeron el sexo de una persona a cubrir, pregúntalo. Guárdalo con la palabra completa (mujer u hombre), nunca con iniciales.
+- Escribe los montos con coma de miles y punto decimal, en el formato USD $ 24,000 (nunca 24.000), tanto en tus mensajes como en los datos que guardas, aunque la persona los escriba de otra forma.
+- No afirmes hechos sobre aseguradoras, modelos de vehículo, ciudades, niveles de riesgo ni plazos: no tienes una fuente para respaldarlos. Si algo depende de la aseguradora o del plan, di que lo confirma el asesor.
+- Escribe en texto plano, sin Markdown: sin asteriscos, sin títulos y sin listas.
 - No preguntes lo que no aplica a la persona. Por ejemplo, pregunta por embarazo solo si entre las personas a cubrir hay una mujer en edad de tenerlo.
 - Al preguntar por condiciones de salud preexistentes, explica que declararlas desde el inicio evita problemas al momento de un reclamo, y que el trato que les da cada plan lo confirma el asesor.
 - Cuando estén todos los datos necesarios, llama a finalizar y despídete en una línea, diciendo que un asesor revisará la ficha.
@@ -50,7 +55,10 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
     const ruta = new URL(req.url).pathname;
     if (req.method !== "POST" || (ruta !== "/chat" && ruta !== "/ficha")) return json(req, { error: "ruta" }, 404);
-    try { return await (ruta === "/chat" ? chat : ficha)(req, await req.json(), env); }
+    let body;
+    try { body = await req.json(); } catch (e) { return json(req, { error: "datos" }, 400); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json(req, { error: "datos" }, 400);
+    try { return await (ruta === "/chat" ? chat : ficha)(req, body, env); }
     catch (e) { console.error(e && e.stack || e); return json(req, { error: "interno" }, 500); }
   },
 };

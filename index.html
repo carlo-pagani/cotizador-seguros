@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cotizador guiado de seguros</title>
-<meta name="claude:search" content="Prototipo de un cotizador de seguros guiado por inteligencia artificial para Ecuador. La persona elige qué quiere asegurar (auto, salud, vida u hogar), paga la consulta y conversa con un asistente que arma su ficha de riesgo, que luego revisa un asesor productor con credencial. Estilo de agencia de seguros: cabecera azul marino, acentos verde azulado, tarjeta de cotización junto al titular, tarjetas por ramo, pasos numerados y franja de llamada a la acción.">
+<meta name="claude:search" content="Cotizador de seguros guiado por inteligencia artificial para Ecuador. La persona elige qué quiere asegurar (auto, salud, vida u hogar), entra con un código de acceso y conversa con un asistente que arma su ficha de riesgo; al final deja su contacto y un asesor productor con credencial la revisa. Estilo de agencia: tinta y salmón, fotos reales de fondo, Fira Mono y Fira Sans.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500;700&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cercano y honesto, como una agencia de barrio que explica sin vender.
    IDEA: la página de una agencia de seguros con la tarjeta de cotización siempre a mano.
-   PICTURE: el titular junto a la tarjeta de cotización; luego una casa, un auto y una familia bajo un escudo.
-   COLOUR and TYPE: azul marino #13294b, verde azulado #2f8a8a, grises fríos; Manrope para títulos, Inter para texto.
-   LAYOUT: barra marina, héroe en dos columnas, bandas alternas a todo el ancho, franja de llamada y pie marino. */
+   PICTURE: fotos reales: una familia en el inicio y la foto del seguro elegido de fondo en todo el proceso.
+   COLOUR and TYPE: tinta #152238 y salmón #f08a6c sobre fondo #f6f3ef; Fira Mono para títulos y botones, Fira Sans para texto. */
 :root{color-scheme:light;--mono:"Fira Mono",Monaco,Menlo,monospace;--ink:#1d1d1b;--mu:#605c55;--ln:#ddd6cc;--on:#fff}
 :root{--nv:#152238;--tl:#f08a6c;--tl2:#fde6de;--g:#f6f3ef;--bl:#e9ecf1;--il:#dfe3ea;--il2:#c4cad6;--il3:#f1f3f6;--hv:#e0735a;--on:#152238}
 *{box-sizing:border-box;min-width:0}
@@ -110,6 +109,9 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 .bar{height:10px;background:var(--g);border-radius:6px;margin-top:12px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--tl);width:0;transition:width .4s}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+#volver{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;background:var(--nv);color:#fff;padding:10px 12px 10px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}
+#volver.hide{display:none}
+#volver .btn{min-height:40px;margin:0;width:auto}
 .lbl{display:block;font-weight:600;margin:14px 0 4px;font-size:15px}
 .inp{width:100%;padding:11px 12px;border:1.5px solid var(--ln);border-radius:8px;font:inherit;font-size:16px;background:#fff}
 .tag{display:inline-block;background:var(--tl2);color:var(--tl);padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700}
@@ -168,6 +170,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 </div></section>
 </div>
 
+<div id="volver" class="hide" role="status"><span>Tienes una consulta en curso.</span> <button class="btn" id="volverb">Volver a mi consulta</button></div>
 <main id="flujo" class="band hide"><div class="wrap">
   <ol class="steps" id="steps"><li data-s="1">1. Qué asegurar</li><li data-s="2">2. Acceso</li><li data-s="3">3. Conversación</li><li data-s="4">4. Revisión del asesor</li></ol>
 
@@ -185,7 +188,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
       <div class="price" id="precio"></div>
       <p class="note">Durante la etapa de prueba se entra con el código de acceso que te entregó la agencia. El pago con tarjeta todavía no está activo.</p>
       <label for="codigo" style="display:block;font-weight:600;margin:12px 0 4px">Código de acceso</label>
-      <input id="codigo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" style="width:100%;padding:10px 12px;border:1px solid var(--bl);border-radius:8px;font:inherit;background:#fff">
+      <input class="inp" id="codigo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40">
       <label class="check"><input type="checkbox" id="c1"> <span>Entiendo que el asistente usa inteligencia artificial y que un asesor productor de seguros con credencial revisa la recomendación antes de enviármela.</span></label>
       <label class="check"><input type="checkbox" id="c2"> <span id="c2t"></span></label>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
@@ -222,13 +225,14 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
         <p>Tu ficha está completa. Déjanos tus datos para que el asesor te envíe las propuestas.</p>
         <form id="fcont">
           <label class="lbl" for="cnom">Nombre</label><input class="inp" id="cnom" autocomplete="name" maxlength="80" required>
-          <label class="lbl" for="ctel">Teléfono celular</label><input class="inp" id="ctel" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required>
-          <label class="lbl" for="cmail">Correo electrónico</label><input class="inp" id="cmail" type="email" autocomplete="email" maxlength="120" required>
           <fieldset style="border:0;padding:0;margin:14px 0 0"><legend class="lbl" style="padding:0">¿Por dónde prefieres recibir las propuestas?</legend>
             <label class="check"><input type="radio" name="canal" value="whatsapp" checked> <span>WhatsApp</span></label>
             <label class="check"><input type="radio" name="canal" value="correo"> <span>Correo electrónico</span></label>
           </fieldset>
+          <div id="gtel"><label class="lbl" for="ctel">Celular con WhatsApp</label><input class="inp" id="ctel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09XXXXXXXX"></div>
+          <div id="gmail" class="hide"><label class="lbl" for="cmail">Correo electrónico</label><input class="inp" id="cmail" type="email" autocomplete="email" maxlength="120"></div>
           <button class="btn" id="cenv">Enviar mis datos</button>
+          <button type="button" class="btn alt" id="corregir">Corregir un dato de mi ficha</button>
           <p class="note" id="cst" style="margin-top:10px"></p>
         </form>
       </div>
@@ -280,7 +284,9 @@ $("empezar").addEventListener("click",()=>elegir(elegido));
 document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();const id=(b.getAttribute("href")||"#hero").slice(1);paso(1);setTimeout(()=>$(id).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}),0);}));
 $("precio").textContent = `USD $ ${PRECIO}`;
 
+let pasoAct=1;
 function paso(n){
+  if(n>1) pasoAct=n; $("volver").classList.toggle("hide",!(n===1&&hist.length>0));
   $("inicio").classList.toggle("hide",n!==1); $("flujo").classList.toggle("hide",n===1);
   ["p2","p3","p4"].forEach((p,i)=>$(p).classList.toggle("hide",i!==n-2));
   document.querySelectorAll("#steps li").forEach(li=>{const s=+li.dataset.s;li.className=s===n?"on":s<n?"ok":"";});
@@ -288,28 +294,33 @@ function paso(n){
 }
 document.querySelectorAll(".ramo").forEach(b=>b.addEventListener("click",()=>elegir(b.dataset.k)));
 function elegir(k){
-  ramo=k; const r=RAMOS[ramo]; $("flujo").style.backgroundImage=`url(img-${k}.jpg)`;
+  ramo=k; hist=[]; const r=RAMOS[ramo]; $("flujo").style.backgroundImage=`url(img-${k}.jpg)`;
   $("p2t").textContent=`Seguro de ${r.n.toLowerCase()}`; $("p2d").textContent=r.d;
   $("p2l").innerHTML=r.f.map(f=>`<li>${esc(f[1])}${f[2]?"":" (opcional)"}</li>`).join("");
   $("c2t").textContent = ramo==="salud"
     ? "Autorizo de forma explícita el tratamiento de mis datos de salud, que son datos sensibles, solo para cotizar este seguro (LOPDP, art. 26)."
     : "Autorizo el tratamiento de mis datos para cotizar este seguro, conforme a la política de privacidad (LOPDP).";
-  $("c1").checked=$("c2").checked=false; $("pagar").disabled=true; $("pagar").textContent="Empezar la consulta"; $("payst").textContent="";
+  $("c1").checked=$("c2").checked=false; habilita();
   paso(2);
 }
-const habilita=()=>$("pagar").disabled=!($("c1").checked&&$("c2").checked&&$("codigo").value.trim().length>=4);
+const habilita=()=>{
+  const f=[]; if($("codigo").value.trim().length<4) f.push("escribir tu código de acceso");
+  const n=[$("c1"),$("c2")].filter(c=>!c.checked).length; if(n) f.push(n===2?"marcar las dos casillas":"marcar la otra casilla");
+  $("pagar").disabled=f.length>0; $("payst").textContent=f.length?"Para empezar te falta "+f.join(" y ")+".":"";
+};
 $("c1").addEventListener("change",habilita); $("c2").addEventListener("change",habilita); $("codigo").addEventListener("input",habilita);
 $("volver1").addEventListener("click",()=>paso(1));
 
-$("pagar").addEventListener("click",()=>{ $("pagar").disabled=true; $("payst").textContent=""; codigo=$("codigo").value.trim(); iniciarChat(); });
+$("pagar").addEventListener("click",()=>{ $("pagar").disabled=true; codigo=$("codigo").value.trim(); iniciarChat(); });
 
-function pintaFicha(el){
+function pintaFicha(el,fin){
   const r=RAMOS[ramo];
-  el.innerHTML=r.f.map(([k,l])=>{const v=datos[k];return `<li class="${v?"":"vacio"}"><span>${esc(l)}</span><b>${v?esc(v):"pendiente"}</b></li>`}).join("");
+  el.innerHTML=r.f.map(([k,l])=>{const v=datos[k];return `<li class="${v?"":"vacio"}"><span>${esc(l)}</span><b>${v?esc(v):fin?"no se preguntó":"pendiente"}</b></li>`}).join("");
   const req=r.f.filter(f=>f[2]), ok=req.filter(f=>datos[f[0]]).length;
   $("barra").style.width=`${Math.round(ok/req.length*100)}%`;
   $("avance").textContent=`${ok} de ${req.length} datos necesarios`;
 }
+const limpio=t=>String(t||"").replace(/\*\*|__/g,"").replace(/^\s*#+\s*/gm,"").replace(/^\s*[*-]\s+/gm,"• ");
 function burbuja(t,c){const d=document.createElement("div");d.className="msg "+c;d.textContent=t;$("log").appendChild(d);$("log").scrollTop=1e9;return d;}
 
 const API="https://cotizador-seguros.carlo-pagani.workers.dev/chat";
@@ -333,8 +344,8 @@ async function turno(texto){
     if(j.error==="codigo"){ ocupado=false; paso(2); habilita(); $("payst").textContent="Ese código no es válido. Revísalo o pide uno a la agencia."; return; }
     if(j.error){ b.remove(); burbuja(ERR[j.error]||"No pude responder. Intenta otra vez.","sis"); fin=j.error==="tope_mensajes"||j.error==="cupo_diario"; }
     else{
-      datos=j.datos||datos; pintaFicha($("ficha")); b.textContent=j.texto;
-      hist.push({role:"user",content:texto},{role:"assistant",content:j.texto});
+      datos=j.datos||datos; pintaFicha($("ficha")); b.textContent=limpio(j.texto); $("log").scrollTop=b.offsetTop-$("log").offsetTop;
+      hist.push({role:"user",content:texto},{role:"assistant",content:limpio(j.texto)});
       turnos=j.turnos; $("cupo").textContent=`Mensaje ${turnos} de ${j.max}`;
       if(j.final){ fin=true; setTimeout(()=>cerrar(j.final),1200); }
       else if(turnos>=j.max){ fin=true; burbuja(ERR.tope_mensajes,"sis"); }
@@ -349,20 +360,27 @@ let cierre=null;
 function cerrar(a){
   cierre=a; $("resumen").textContent=a.resumen; $("cobert").textContent=a.coberturas; $("alertas").textContent=a.alertas;
   $("contacto").classList.remove("hide"); $("fin").classList.add("hide"); $("cst").textContent=""; $("cenv").disabled=false;
-  pintaFicha($("ficha2")); paso(4);
+  pintaFicha($("ficha2"),true); canalVe(); paso(4);
 }
+const canalVe=()=>{const w=document.querySelector("input[name=canal]:checked").value==="whatsapp";$("gtel").classList.toggle("hide",!w);$("gmail").classList.toggle("hide",w);$("cst").textContent="";};
+document.querySelectorAll("input[name=canal]").forEach(r=>r.addEventListener("change",canalVe));
+$("corregir").addEventListener("click",()=>{ paso(3); $("env").disabled=false; burbuja("Dime qué dato quieres corregir y lo actualizo en tu ficha.","sis"); $("txt").focus(); });
 $("fcont").addEventListener("submit",async e=>{
   e.preventDefault(); $("cenv").disabled=true; $("cst").textContent="Enviando…";
   const canal=document.querySelector("input[name=canal]:checked").value;
-  const contacto={nombre:$("cnom").value.trim(),telefono:$("ctel").value.trim(),correo:$("cmail").value.trim(),canal};
+  const tel=$("ctel").value.replace(/[\s().-]/g,""), mail=$("cmail").value.trim();
+  if(canal==="whatsapp"&&!/^(0|\+?593)9\d{8}$/.test(tel)){ $("cenv").disabled=false; $("cst").textContent="Escribe un celular de Ecuador: 10 dígitos que empiezan con 09, o +593 9…"; $("ctel").focus(); return; }
+  if(canal==="correo"&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){ $("cenv").disabled=false; $("cst").textContent="Escribe un correo electrónico válido."; $("cmail").focus(); return; }
+  const contacto={nombre:$("cnom").value.trim(),telefono:canal==="whatsapp"?tel:"",correo:canal==="correo"?mail:"",canal};
   try{
     const r=await fetch(API.replace("/chat","/ficha"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({codigo,ramo,datos,final:cierre,contacto})});
     const j=await r.json(); if(!j.ok) throw new Error(j.error||"error");
     $("fint").textContent=`Recibimos tu ficha y tus datos. Un asesor productor de seguros con credencial la revisará y te enviará las propuestas por ${canal==="whatsapp"?"WhatsApp":"correo electrónico"}.`;
-    $("contacto").classList.add("hide"); $("fin").classList.remove("hide"); window.scrollTo({top:0});
+    $("contacto").classList.add("hide"); $("fin").classList.remove("hide"); hist=[]; window.scrollTo({top:0});
   }catch(err){ $("cenv").disabled=false; $("cst").textContent="No pudimos enviar tus datos. Intenta otra vez."; }
 });
 $("reini").addEventListener("click",()=>paso(1));
+$("volverb").addEventListener("click",()=>paso(pasoAct));
 paso(1);
 }
 </script>
