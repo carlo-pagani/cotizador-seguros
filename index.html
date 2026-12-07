@@ -28,7 +28,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wra
 .logo small{display:block;font:400 12px "Fira Sans",sans-serif;opacity:.7}
 nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0;font-size:15px}
 nav a{color:#fff;text-decoration:none;opacity:.9}
-@media(max-width:760px){nav ul{display:none}nav .btn{margin-left:auto}}
+@media(max-width:760px){nav ul{display:none}nav .wrap{flex-wrap:nowrap;gap:10px;min-height:60px}nav .btn{margin-left:auto;flex:none;width:auto;padding-inline:14px}.logo{font-size:15px;gap:8px}.logo small{font-size:11px}}
 .btn{font:500 15px var(--mono);min-height:46px;padding:0 22px;border:0;border-radius:8px;background:var(--tl);color:var(--on);cursor:pointer}
 .btn:hover{background:var(--hv)}.btn.alt{background:#fff;color:var(--nv);border:1.5px solid var(--ln)}
 .btn.blanco{background:#fff;color:var(--nv)}
@@ -121,7 +121,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 </head>
 <body>
 <nav><div class="wrap">
-  <div class="logo"><svg width="36" height="36" viewBox="0 0 48 48" role="img" aria-label="sí"><rect width="48" height="48" rx="11" style="fill:var(--tl)"/><path d="M12 31c0 3 9 3 9 0s-9-4-9-7 9-3 9 0" fill="none" stroke="#152238" stroke-width="4" stroke-linecap="round"/><path d="M31 22v12" stroke="#152238" stroke-width="4.5" stroke-linecap="round"/><path d="M30 16l5-5" stroke="#152238" stroke-width="4" stroke-linecap="round"/></svg><span>Seguros Inteligentes<small>Tu seguro, bien cotizado</small></span></div>
+  <div class="logo"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" style="fill:var(--tl)"/><path d="M12 31c0 3 9 3 9 0s-9-4-9-7 9-3 9 0" fill="none" stroke="#152238" stroke-width="4" stroke-linecap="round"/><path d="M31 22v12" stroke="#152238" stroke-width="4.5" stroke-linecap="round"/><path d="M30 16l5-5" stroke="#152238" stroke-width="4" stroke-linecap="round"/></svg><span>Seguros Inteligentes<small>Tu seguro, bien cotizado</small></span></div>
   <ul><li><a href="#ramos-sec" data-ir>Seguros</a></li><li><a href="#por" data-ir>Por qué nosotros</a></li><li><a href="#como" data-ir>Cómo funciona</a></li></ul>
   <button class="btn" data-ir>Cotizar</button>
 </div></nav>
