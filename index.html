@@ -231,6 +231,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
           </fieldset>
           <div id="gtel"><label class="lbl" for="ctel">Celular con WhatsApp</label><input class="inp" id="ctel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="09XXXXXXXX"></div>
           <div id="gmail" class="hide"><label class="lbl" for="cmail">Correo electrónico</label><input class="inp" id="cmail" type="email" autocomplete="email" maxlength="120"></div>
+          <p class="note" style="margin-top:12px">Usamos estos datos solo para enviarte las propuestas, como explica la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>
           <button class="btn" id="cenv">Enviar mis datos</button>
           <button type="button" class="btn alt" id="corregir">Corregir un dato de mi ficha</button>
           <p class="note" id="cst" style="margin-top:10px"></p>
@@ -255,7 +256,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 </section>
 </div></main>
 
-<footer><div class="wrap">Tu Agencia · Asesores productores de seguros (nombre de ejemplo)<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a></div></footer>
+<footer><div class="wrap">Tu Agencia · Asesores productores de seguros (nombre de ejemplo)<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a></div></footer>
 <script>
 {
 const PRECIO = 9; // USD, de ejemplo: lo fija la agencia
@@ -297,9 +298,9 @@ function elegir(k){
   ramo=k; hist=[]; const r=RAMOS[ramo]; $("flujo").style.backgroundImage=`url(img-${k}.jpg)`;
   $("p2t").textContent=`Seguro de ${r.n.toLowerCase()}`; $("p2d").textContent=r.d;
   $("p2l").innerHTML=r.f.map(f=>`<li>${esc(f[1])}${f[2]?"":" (opcional)"}</li>`).join("");
-  $("c2t").textContent = ramo==="salud"
-    ? "Autorizo de forma explícita el tratamiento de mis datos de salud, que son datos sensibles, solo para cotizar este seguro (LOPDP, art. 26)."
-    : "Autorizo el tratamiento de mis datos para cotizar este seguro, conforme a la política de privacidad (LOPDP).";
+  $("c2t").innerHTML = ramo==="salud"
+    ? 'Autorizo de forma explícita el tratamiento de mis datos de salud, que son datos sensibles, solo para cotizar este seguro, conforme a la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> (LOPDP, art. 26).'
+    : 'Autorizo el tratamiento de mis datos para cotizar este seguro, conforme a la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> (LOPDP).';
   $("c1").checked=$("c2").checked=false; habilita();
   paso(2);
 }
