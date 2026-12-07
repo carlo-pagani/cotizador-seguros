@@ -1,9 +1,5 @@
 name = "cotizador-seguros"
 main = "worker.js"
 compatibility_date = "2026-12-01"
-compatibility_flags = ["nodejs_compat"]
-# Crear con: npx wrangler kv namespace create SESIONES / GASTO, y pegar los id aquí
-kv_namespaces = [
-  { binding = "SESIONES", id = "PENDIENTE" },
-  { binding = "GASTO", id = "PENDIENTE" }
-]
+# El Worker se edita y publica desde el panel de Cloudflare.
+# Enlaces configurados allí: KV GASTO; secretos ANTHROPIC_API_KEY y CODIGOS.

@@ -1,73 +1,85 @@
-// Cloudflare Worker del cotizador guiado.
-// Guarda lo que no puede ser público: la clave de Anthropic (de la cuenta de Carlo) y el token de Payphone de la agencia.
-// Secretos (wrangler secret put): ANTHROPIC_API_KEY, PAYPHONE_TOKEN
-// KV: SESIONES (consultas pagadas y su ficha), GASTO (contador diario)
-import Anthropic from "@anthropic-ai/sdk";
-import { RAMOS, instrucciones } from "./ramos.js";
+// Cloudflare Worker del cotizador guiado (seguros-inteligentes.com).
+// Un solo archivo, sin dependencias: se edita en el panel de Cloudflare, que no empaqueta npm,
+// por eso llama a la API de Anthropic con fetch en lugar del SDK.
+// Secretos: ANTHROPIC_API_KEY (cuenta de Carlo), CODIGOS (códigos de acceso separados por coma).
+// KV: GASTO (contador diario de mensajes). El Worker no guarda conversaciones ni datos personales.
 
 const MODELO = "claude-opus-5-5";
-const MAX_TURNOS = 30;              // mensajes por consulta pagada
-const MAX_CONSULTAS_DIA = 200;      // tope global: ninguna falla puede gastar más que esto al día
-const ORIGEN = "https://cotizador.ejemplo.ec"; // dominio definitivo, cuando exista
+const MAX_TURNOS = 30;          // mensajes de la persona por consulta
+const MAX_MENSAJES_DIA = 600;   // tope global diario (unas 20 consultas completas)
+const ORIGENES = ["https://seguros-inteligentes.com", "http://seguros-inteligentes.com",
+  "https://www.seguros-inteligentes.com", "http://www.seguros-inteligentes.com"];
 
-const json = (data, status = 200) => new Response(JSON.stringify(data), {
-  status, headers: { "content-type": "application/json", "access-control-allow-origin": ORIGEN },
-});
+const RAMOS = {
+  auto:{n:"Auto",d:"Todo riesgo o responsabilidad civil para tu vehículo.",
+    f:[["marca_modelo","Marca, modelo y versión",1],["anio","Año",1],["valor","Valor comercial aproximado (USD)",1],["uso","Uso (particular, trabajo, plataforma)",1],["ciudad","Ciudad donde circula",1],["conductor","Edad y años de licencia del conductor principal",1],["siniestros","Choques o robos en los últimos 3 años",1],["rastreo","Dispositivo de rastreo",1],["financiado","¿Está financiado o prendado?",1],["cobertura","Cobertura que busca (todo riesgo o solo terceros)",1],["accesorios","Accesorios no originales y su valor",0]]},
+  salud:{n:"Salud",d:"Asistencia médica para ti o tu familia.",
+    f:[["personas","Personas a cubrir y sus edades",1],["ciudad","Ciudad de residencia",1],["iess","¿Tienen IESS u otro seguro hoy?",1],["preexistencias","Condiciones de salud preexistentes",1],["red","Clínicas u hospitales que prefieren",1],["maternidad","¿Planean un embarazo?",1],["deducible","Deducible preferido",0],["presupuesto","Presupuesto mensual (USD)",1]]},
+  vida:{n:"Vida",d:"Que tu familia no quede desprotegida.",
+    f:[["edad","Edad",1],["fumador","¿Fuma?",1],["ocupacion","Ocupación",1],["dependientes","Personas que dependen de tus ingresos",1],["ingresos","Ingreso anual aproximado (USD)",1],["deudas","Deudas pendientes (hipoteca, créditos)",1],["suma","Suma asegurada que busca (USD)",1],["tipo","Solo protección o con ahorro",1],["plazo","Plazo de la cobertura",0]]},
+  hogar:{n:"Hogar",d:"Tu casa o departamento, y lo que hay dentro.",
+    f:[["tenencia","Propio o alquilado",1],["tipo","Casa o departamento",1],["ciudad","Ciudad y sector",1],["reconstruccion","Valor de reconstrucción del inmueble (USD)",1],["contenidos","Valor de los contenidos (USD)",1],["antiguedad","Año de construcción",1],["seguridad","Seguridad (guardianía, alarma, cerco)",1],["terremoto","¿Quiere cobertura de terremoto?",1],["hipoteca","¿Está hipotecado?",1]]}
+};
+
+function instrucciones(ramo) {
+  const r = RAMOS[ramo];
+  return `Eres el asistente de una agencia asesora productora de seguros en Ecuador. Ayudas a una persona a armar su ficha para cotizar un seguro de ${r.n.toLowerCase()}.
+Reglas:
+- Habla en español de Ecuador, de tú, con calidez y frases cortas. Una sola pregunta por mensaje.
+- Explica en una línea por qué cada dato importa para el precio o la cobertura.
+- Nunca des precios, primas ni nombres de aseguradoras, y nunca prometas que algo queda cubierto: eso lo confirma el asesor con la aseguradora.
+- No pidas cédula, nombres completos, direcciones exactas ni datos bancarios.
+- Cada vez que la persona te dé un dato, guárdalo con la herramienta guardar_dato, resumido en pocas palabras. Si una respuesta cubre varios datos, guárdalos todos.
+- Si un dato es ambiguo o poco realista, repregunta con amabilidad.
+- Cuando estén todos los datos necesarios, llama a finalizar y despídete en una línea.
+Datos (id: descripción; * = necesario): ${r.f.map(f=>`${f[0]}: ${f[1]}${f[2]?" *":""}`).join("; ")}.`;
+}
+
+const cors = req => {
+  const o = req.headers.get("origin");
+  return { "access-control-allow-origin": ORIGENES.includes(o) ? o : ORIGENES[0], "vary": "origin",
+    "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type" };
+};
+const json = (req, data, status = 200) => new Response(JSON.stringify(data), {
+  status, headers: { "content-type": "application/json", ...cors(req) } });
 
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url);
-    if (req.method === "OPTIONS") return new Response(null, { headers: {
-      "access-control-allow-origin": ORIGEN, "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type" } });
-    if (req.method !== "POST") return json({ error: "metodo" }, 405);
-    try {
-      if (url.pathname === "/pago/confirmar") return await confirmarPago(await req.json(), env);
-      if (url.pathname === "/chat") return await chat(await req.json(), env);
-      return json({ error: "ruta" }, 404);
-    } catch (e) {
-      console.error(e);
-      return json({ error: "interno" }, 500);
-    }
+    if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+    if (req.method !== "POST" || new URL(req.url).pathname !== "/chat") return json(req, { error: "ruta" }, 404);
+    try { return await chat(req, await req.json(), env); }
+    catch (e) { console.error(e && e.stack || e); return json(req, { error: "interno" }, 500); }
   },
 };
 
-// 1) Payphone redirige a la web con ?id=...&clientTransactionId=...; la web lo manda aquí.
-//    Solo si Payphone confirma la transacción como aprobada se abre una consulta.
-async function confirmarPago({ id, clientTxId, ramo }, env) {
-  if (!Number.isInteger(id) || typeof clientTxId !== "string" || !RAMOS[ramo]) return json({ error: "datos" }, 400);
-  const previa = await env.SESIONES.get(`tx:${clientTxId}`);
-  if (previa) return json({ sesion: previa }); // la misma transacción no abre dos consultas
-  const r = await fetch("https://pay.payphonetodoesposible.com/api/button/V2/Confirm", {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.PAYPHONE_TOKEN}`, "content-type": "application/json" },
-    body: JSON.stringify({ id, clientTxId }),
-  });
-  const p = await r.json();
-  // Payphone documenta 3 = aprobada, 2 = cancelada. Verificar el nombre exacto del campo en el sandbox.
-  if (!(p.statusCode === 3 || p.transactionStatus === "Approved")) return json({ error: "pago_no_aprobado" }, 402);
+const codigoValido = (env, c) => typeof c === "string" && c.length >= 4 &&
+  String(env.CODIGOS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean).includes(c.trim().toLowerCase());
+const faltan = (ramo, datos) => RAMOS[ramo].f.filter(f => f[2] && !datos[f[0]]).map(f => f[0]);
+
+async function chat(req, body, env) {
+  const { codigo, ramo, texto } = body || {};
+  if (!codigoValido(env, codigo)) return json(req, { error: "codigo" }, 401);
+  if (!RAMOS[ramo]) return json(req, { error: "datos" }, 400);
+  const campos = RAMOS[ramo].f.map(f => f[0]);
+
+  // La ficha y el historial viajan con cada mensaje; aquí se validan y se recortan.
+  const datos = {};
+  for (const k of campos) if (body.datos && typeof body.datos[k] === "string" && body.datos[k]) datos[k] = body.datos[k].slice(0, 200);
+  const hist = (Array.isArray(body.hist) ? body.hist : [])
+    .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content)
+    .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
+  const turnos = hist.filter(m => m.role === "user").length + 1;
+  if (turnos > MAX_TURNOS) return json(req, { error: "tope_mensajes" }, 429);
+
   const dia = new Date().toISOString().slice(0, 10);
-  const usadas = Number(await env.GASTO.get(dia) || 0);
-  if (usadas >= MAX_CONSULTAS_DIA) return json({ error: "cupo_diario" }, 429); // el asesor atiende a mano
-  await env.GASTO.put(dia, String(usadas + 1), { expirationTtl: 172800 });
-  const sesion = crypto.randomUUID();
-  await env.SESIONES.put(`s:${sesion}`, JSON.stringify({ ramo, datos: {}, hist: [], turnos: 0, pago: id }), { expirationTtl: 604800 });
-  await env.SESIONES.put(`tx:${clientTxId}`, sesion, { expirationTtl: 604800 });
-  return json({ sesion });
-}
+  const usados = Number(await env.GASTO.get(dia) || 0);
+  if (usados >= MAX_MENSAJES_DIA) return json(req, { error: "cupo_diario" }, 429);
+  await env.GASTO.put(dia, String(usados + 1), { expirationTtl: 172800 });
 
-// 2) Cada mensaje de la persona. El Worker corre el ciclo de herramientas y guarda la ficha.
-async function chat({ sesion, texto }, env) {
-  const raw = typeof sesion === "string" && await env.SESIONES.get(`s:${sesion}`);
-  if (!raw) return json({ error: "sesion" }, 401);
-  const s = JSON.parse(raw);
-  if (s.final) return json({ error: "cerrada" }, 409);
-  if (s.turnos >= MAX_TURNOS) return json({ error: "tope_mensajes" }, 429);
-  s.turnos++;
-  // La ficha actual va dentro del mensaje y se guarda tal cual: el historial solo crece, nunca se reescribe.
-  s.hist.push({ role: "user", content: `[Ficha actual: ${JSON.stringify(s.datos)}]\n${String(texto || "").slice(0, 800) || "Hola, quiero cotizar."}` });
+  const mensajes = [...hist, { role: "user",
+    content: `[Ficha actual: ${JSON.stringify(datos)}]\n${String(texto || "").slice(0, 800) || "Hola, quiero cotizar."}` }];
+  if (mensajes[0].role !== "user") mensajes.shift();
 
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
-  const campos = RAMOS[s.ramo].f.map(f => f[0]);
   const tools = [
     { name: "guardar_dato", description: "Guarda un dato de la ficha de riesgo.", strict: true,
       input_schema: { type: "object", additionalProperties: false, required: ["campo", "valor"],
@@ -77,33 +89,42 @@ async function chat({ sesion, texto }, env) {
         properties: { resumen: { type: "string" }, coberturas: { type: "string" }, alertas: { type: "string" } } } },
   ];
 
-  let texto_ia = "";
+  let textoIA = "", final = null;
   for (let vuelta = 0; vuelta < 6; vuelta++) { // tope de vueltas del ciclo de herramientas
-    const r = await client.beta.messages.create({
-      model: MODELO, max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-      output_config: { effort: "low" },
-      system: [{ type: "text", text: instrucciones(s.ramo), cache_control: { type: "ephemeral" } }],
-      tools,
-      messages: s.hist,
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY,
+        "anthropic-version": "2026-10-21", "anthropic-beta": "server-side-fallback-2026-07-01" },
+      body: JSON.stringify({
+        model: MODELO, max_tokens: 4000, fallbacks: "default",
+        output_config: { effort: "low" },
+        system: [{ type: "text", text: instrucciones(ramo), cache_control: { type: "ephemeral" } }],
+        tools, messages: mensajes,
+      }),
     });
-    s.hist.push({ role: "assistant", content: r.content });
-    texto_ia = r.content.filter(b => b.type === "text").map(b => b.text).join("\n") || texto_ia;
-    if (r.stop_reason !== "tool_use") break;
+    if (!r.ok) {
+      console.error("anthropic", r.status, (await r.text()).slice(0, 500));
+      return json(req, { error: r.status === 429 || r.status === 529 ? "ocupado" : "ia" }, 502);
+    }
+    const m = await r.json();
+    if (m.stop_reason === "refusal") return json(req, { error: "rechazo" }, 200);
+    mensajes.push({ role: "assistant", content: m.content });
+    const t = m.content.filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+    if (t) textoIA = t;
+    if (m.stop_reason !== "tool_use") break;
     const resultados = [];
-    for (const b of r.content.filter(b => b.type === "tool_use")) {
+    for (const b of m.content.filter(b => b.type === "tool_use")) {
       let out;
-      if (b.name === "guardar_dato") { s.datos[b.input.campo] = String(b.input.valor).slice(0, 200); out = { ok: true, faltan: faltan(s) }; }
-      else if (b.name === "finalizar") {
-        if (faltan(s).length) out = { error: "Faltan datos: " + faltan(s).join(", ") };
-        else { s.final = b.input; out = { ok: true }; }
-      }
+      if (b.name === "guardar_dato" && campos.includes(b.input.campo)) {
+        datos[b.input.campo] = String(b.input.valor).slice(0, 200); out = { ok: true, faltan: faltan(ramo, datos) };
+      } else if (b.name === "finalizar") {
+        const f = faltan(ramo, datos);
+        if (f.length) out = { error: "Faltan datos: " + f.join(", ") };
+        else { final = { resumen: String(b.input.resumen), coberturas: String(b.input.coberturas), alertas: String(b.input.alertas) }; out = { ok: true }; }
+      } else out = { error: "herramienta o campo desconocido" };
       resultados.push({ type: "tool_result", tool_use_id: b.id, content: JSON.stringify(out), ...(out.error ? { is_error: true } : {}) });
     }
-    s.hist.push({ role: "user", content: resultados });
+    mensajes.push({ role: "user", content: resultados });
   }
-  await env.SESIONES.put(`s:${sesion}`, JSON.stringify(s), { expirationTtl: 604800 });
-  // Si s.final existe, aquí se envía la ficha al correo o CRM de la agencia para la revisión del asesor (paso humano obligatorio).
-  return json({ texto: texto_ia, datos: s.datos, final: s.final || null, turnos: s.turnos, max: MAX_TURNOS });
+  return json(req, { texto: textoIA || "Listo.", datos, final, turnos, max: MAX_TURNOS });
 }
-const faltan = s => RAMOS[s.ramo].f.filter(f => f[2] && !s.datos[f[0]]).map(f => f[0]);
