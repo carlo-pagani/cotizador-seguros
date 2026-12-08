@@ -68,8 +68,10 @@ export default {
   },
 };
 
-const codigoValido = (env, c) => typeof c === "string" && c.length >= 4 &&
-  String(env.CODIGOS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean).includes(c.trim().toLowerCase());
+// Compara solo letras y números, sin mayúsculas: el teclado del celular cambia guiones, espacios y mayúsculas.
+const soloCodigo = c => String(c || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const codigoValido = (env, c) => typeof c === "string" && soloCodigo(c).length >= 4 &&
+  String(env.CODIGOS || "").split(",").map(soloCodigo).filter(Boolean).includes(soloCodigo(c));
 const tope = k => k === "adicional" ? 600 : 200;
 const faltan = (ramo, datos) => RAMOS[ramo].f.filter(f => f[2] && !datos[f[0]]).map(f => f[0]);
 
