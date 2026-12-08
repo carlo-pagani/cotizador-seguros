@@ -16,7 +16,8 @@
 :root{color-scheme:light;--mono:"Fira Mono",Monaco,Menlo,monospace;--ink:#1d1d1b;--mu:#605c55;--ln:#ddd6cc;--on:#fff}
 :root{--nv:#152238;--tl:#f08a6c;--tl2:#fde6de;--g:#f6f3ef;--bl:#e9ecf1;--il:#dfe3ea;--il2:#c4cad6;--il3:#f1f3f6;--hv:#e0735a;--on:#152238}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(246,243,239,.86),rgba(246,243,239,.86)),url(fondo-vida.jpg) center/cover no-repeat}
+body{margin:0;background:transparent;isolation:isolate;color:var(--ink);font:16px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--mono);font-weight:700;letter-spacing:-.02em;line-height:1.12;margin:0;text-wrap:balance;color:var(--nv)}
 h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(24px,3vw,30px)}h3{font-size:18px;font-weight:700}
 p{margin:.4em 0}
@@ -48,7 +49,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{
 .chip.on{background:var(--tl);border-color:var(--tl);color:var(--on)}
 .card .btn{width:100%;margin-top:14px}
 .demo{font-size:13px;color:var(--mu)}
-.gris{background:var(--g)}
+.gris{background:rgba(246,243,239,.55)}
 .ramos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px}
 .ramo{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(40,30,20,.08);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .ramo img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
@@ -314,7 +315,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 <footer><div class="wrap">Seguros Inteligentes · Cotizador guiado de seguros<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a></div></footer>
 <script>
 // Si hay una versión más nueva publicada, la carga sola (el alojamiento guarda la página hasta 10 minutos).
-const VERSION="1796701121"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
+const VERSION="1796701547"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
 {
 const PRECIO = 10; // USD por consulta (Carlo, 7 dic 2026)
 const icon = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
@@ -435,10 +436,14 @@ const F={
   nw:["NerdWallet, con datos de LifeStein vigentes al 1 oct 2026","https://www.nerdwallet.com/insurance/life/learn/average-life-insurance-rates"],
   ext26:["Extra, 20 may 2026","https://www.extra.ec/noticia/economia/seguro-vida-ecuador-evitar-errores-momento-contratar-154038.html"],
   uni23:["El Universo, 21 mar 2023","https://www.eluniverso.com/noticias/ecuador/se-puede-asegurar-una-vivienda-contra-terremotos-nota/"],
+  oms:["Organización Mundial de la Salud, tablas de vida de Ecuador, 2019","https://ghoapi.azureedge.net/api/LIFE_0000000030?$filter=SpatialDim%20eq%20%27ECU%27%20and%20TimeDim%20eq%202019"],
+  curva:["CMS de Estados Unidos, curva de edad estándar federal","https://www.cms.gov/files/document/state-specific-age-curve-variations-5-14-2013pdf"],
+  tuf:["Superintendencia de Salud de Chile, Tabla Única de Factores, vigente desde el 1 abr 2020","https://superdesalud.gob.cl/normativa/668/articles-18918_recurso_1.pdf"],
+  sexo:["CMS de Estados Unidos, gasto en salud por edad y sexo, 2020","https://www.cms.gov/Research-Statistics-Data-and-Systems/Statistics-Trends-and-Reports/NationalHealthExpendData/Downloads/AgeandGenderHighlights.pdf"],
   chubb:["Chubb Ecuador","https://www.chubb.com/ec-es/personas-y-familias/ideas/seguro-contra-incendio-y-terremoto-ecuador.html"]
 };
 const src=(...k)=>`<p class="ksrc">Fuente: ${k.map(x=>`<a href="${F[x][1]}" target="_blank" rel="noopener">${F[x][0]}</a>`).join("; ")}.</p>`;
-const TG={d:["Dato publicado","kd"],c:["Cálculo","kc"],s:["Supuesto","ks"],o:["Otro mercado","ks"],n:["Norma","kd"],g:["Criterio general","ks"]};
+const TG={d:["Dato publicado","kd"],c:["Cálculo","kc"],s:["Supuesto","ks"],o:["Otro mercado","ks"],n:["Norma","kd"],g:["Criterio general","ks"],m:["Simulación","ks"]};
 const tg=t=>`<span class="ktag ${TG[t][1]}">${TG[t][0]}</span>`;
 const usd=n=>"USD $ "+Math.round(n).toLocaleString("en-US");
 const mil=n=>Math.round(n).toLocaleString("en-US");
@@ -446,6 +451,10 @@ const numDe=s=>{const m=String(s||"").replace(/,/g,"").match(/\d+(\.\d+)?/);retu
 const anioDe=s=>{const m=String(s||"").match(/\b(19|20)\d\d\b/);return m?+m[0]:null;};
 const dijoNo=s=>/^\s*(no\b|ningun|sin\b)/i.test(String(s||""));
 const box=(t,tag,h)=>`<div class="kbox"><h4>${t} ${tag?tg(tag):""}</h4>${h}</div>`;
+// Probabilidad de fallecer en cada tramo de cinco años en Ecuador (OMS, 2019): tramos 20-24 a 60-64; fila 0 hombres, fila 1 mujeres.
+const MORT=[[.007802367,.008890676,.009296417,.009790547,.011812127,.01505068,.02061275,.031419858,.046425],[.002659304,.002692336,.003517812,.004782387,.006381915,.009365299,.013748007,.022387899,.032416092]];
+const CURVA=[[0,.635],[21,1],[25,1.004],[30,1.135],[35,1.222],[40,1.278],[45,1.444],[50,1.786],[55,2.23],[60,2.714],[64,3]]; // edad desde la que rige y factor de precio (CMS)
+const TUF=[["0 a 19",.6],["20 a 24",.9],["25 a 34",1],["35 a 44",1.3],["45 a 54",1.4],["55 a 64",2],["65 o más",2.4]]; // Chile, cotizantes
 const VIDA={20:[209,175,739,550],30:[213,182,788,645],40:[321,278,1448,1152],50:[810,636,3495,2560],60:[2335,1640,8435,5965]}; // prima anual en USD: hombre, mujer, hombre que fuma, mujer que fuma
 
 // Por qué importa cada dato: [para ti, para la aseguradora, fuente o null]. Sin fuente = criterio general del seguro, y así se etiqueta.
@@ -511,17 +520,20 @@ function pintaCalc(){
       <div><label for="kr">Costo de una reparación: <span id="krt"></span></label><input type="range" id="kr" min="0" max="100" step="1" value="30"></div>`;
   }else if(ramo==="salud"){
     const p=numDe(d.presupuesto);
-    inp=`<div><label for="kp">Prima mensual de partida (USD)</label><input class="inp" id="kp" type="number" inputmode="decimal" min="5" max="5000" value="${p&&p>=5?p:30}"><p class="note">${p&&p>=5?"Partimos del presupuesto mensual que indicaste. Puedes cambiarlo.":"Partimos del plan de entrada publicado. Puedes cambiarlo."}</p></div>`;
+    inp=`<div><label for="kp">Prima mensual de partida (USD)</label><input class="inp" id="kp" type="number" inputmode="decimal" min="5" max="5000" value="${p&&p>=5?p:30}"><p class="note">${p&&p>=5?"Partimos del presupuesto mensual que indicaste. Puedes cambiarlo.":"Partimos del plan de entrada publicado. Puedes cambiarlo."}</p></div>
+      <div><label for="kd">Edad de la persona a simular</label><input class="inp" id="kd" type="number" inputmode="numeric" min="0" max="99" value="${(()=>{const m=String(d.personas||"").match(/\b\d{1,2}\b/);return m?+m[0]:35;})()}"><p class="note">Si son varias personas, prueba con la edad de cada una.</p></div>`;
   }else if(ramo==="vida"){
     const e=numDe(d.edad), ed=e?Math.min(60,Math.max(20,Math.round(e/10)*10)):40, mu=/mujer/i.test(d.sexo||""), fu=!!d.fumador&&!dijoNo(d.fumador);
     inp=`<div><label for="ke">Edad</label><select class="inp" id="ke">${[20,30,40,50,60].map(x=>`<option${x===ed?" selected":""}>${x}</option>`).join("")}</select>${e&&e!==ed?`<p class="note">La tabla va por décadas. Usamos la más cercana a tus ${e} años.</p>`:""}</div>
       <div><label for="ks">Sexo</label><select class="inp" id="ks"><option value="0"${mu?"":" selected"}>Hombre</option><option value="1"${mu?" selected":""}>Mujer</option></select></div>
-      <div><label for="kf">¿Fuma?</label><select class="inp" id="kf"><option value="0"${fu?"":" selected"}>No</option><option value="1"${fu?" selected":""}>Sí</option></select></div>`;
+      <div><label for="kf">¿Fuma?</label><select class="inp" id="kf"><option value="0"${fu?"":" selected"}>No</option><option value="1"${fu?" selected":""}>Sí</option></select></div>
+      <div><label for="kx">Edad exacta (simulación de Ecuador)</label><input class="inp" id="kx" type="number" inputmode="numeric" min="20" max="64" value="${e?Math.min(64,Math.max(20,Math.round(e))):40}"></div>
+      <div><label for="kq">Suma asegurada (USD)</label><input class="inp" id="kq" type="number" inputmode="numeric" min="1000" step="1000" value="${Math.max(1000,numDe(d.suma)||100000)}"></div>`;
   }
   el.innerHTML=`<span class="tag">Para que no haya sorpresas</span>
     <h2 style="margin:12px 0 6px">Lo que puedes esperar</h2>
     <p>Cifras orientativas para tu seguro de ${RAMOS[ramo].n.toLowerCase()}, tomadas de fuentes publicadas. No son una cotización: el precio y las condiciones los confirma el asesor con la aseguradora.</p>
-    <div class="kleg" aria-label="Cómo leer las etiquetas"><span>${tg("d")} lo dice la fuente</span><span>${tg("c")} cuenta hecha con el dato</span><span>${tg("s")} hipótesis nuestra, no comprobada</span><span>${tg("g")} lógica habitual del seguro, sin fuente específica</span></div>
+    <div class="kleg" aria-label="Cómo leer las etiquetas"><span>${tg("d")} lo dice la fuente</span><span>${tg("c")} cuenta hecha con el dato</span><span>${tg("s")} hipótesis nuestra, no comprobada</span><span>${tg("g")} lógica habitual del seguro, sin fuente específica</span><span>${tg("m")} cuenta con datos reales que no es un precio</span></div>
     ${inp?`<div class="kin">${inp}</div>`:""}<div id="kout" aria-live="polite"></div>
     <div class="kfin">Todas las cifras son antes de impuestos y cargos, y pueden variar según la aseguradora, el plan y tu caso. Sirven para que llegues informado a la propuesta del asesor.<button type="button" class="btn" id="kir">Continuar: enviar mis datos al asesor</button></div>`;
   el.classList.remove("hide");
@@ -566,6 +578,17 @@ function calcSale(){
       <div class="kbars" role="img" aria-label="Prima mensual proyectada: hoy ${usd(p)}; en cinco años, entre ${usd(L[5])} y ${mil(H[5])}">${L.map((l,i)=>`<div class="${i?"":"on"}"><em>${i?mil(l)+"<br>a "+mil(H[i]):mil(l)}</em>${i?`<u style="height:${(H[i]-l)/mx*100}%"></u>`:""}<s style="height:${l/mx*100}%"></s></div>`).join("")}</div>
       <div class="kbl">${["Hoy","Año 1","Año 2","Año 3","Año 4","Año 5"].map(x=>`<span>${x}</span>`).join("")}</div>
       <p class="ksrc">Valores en USD $ al mes. La franja clara es la diferencia entre subir 11% y 13% al año.</p>${src("ges25")}`);
+    const ed=Math.min(99,Math.max(0,+$("kd").value||35)), fa=x=>CURVA.filter(c=>c[0]<=x).pop()[1], f0=fa(ed), pts=CURVA.filter(c=>c[0]>=21), mxc=p*3/f0;
+    h+=box("Cómo cambia el precio con la edad","m",`<div class="kbig">${ed<64?`A los 64 años: ${usd(p*3/f0)} al mes`:"Ya estás en el tramo más alto"}</div>
+      <p>Si hoy pagas ${usd(p)} al mes a los ${ed} años y tu plan siguiera la curva de edad que usa Estados Unidos, así cambiaría la cuota solo por cumplir años, sin contar el aumento de los costos médicos. <b>Es una simulación con una curva de otro país:</b> no encontramos una curva pública de Ecuador.</p>
+      <div class="kbars" role="img" aria-label="Cuota mensual simulada según la edad, de 21 a 64 años">${pts.map(([a,f],i)=>`<div class="${fa(ed)===f&&ed>=21?"on":""}"><em>${mil(p*f/f0)}</em><s style="height:${p*f/f0/mxc*100}%;border-radius:5px 5px 0 0"></s></div>`).join("")}</div>
+      <div class="kbl">${pts.map(c=>`<span>${c[0]}</span>`).join("")}</div>
+      <p class="ksrc">Cuota en USD $ al mes según la edad. En esa curva, una persona de 64 años paga 3 veces lo que una de 21, y un menor de 21 paga 0.635 veces.</p>${src("curva")}
+      <h4 style="margin-top:16px">En la región: la tabla del regulador de Chile ${tg("o")}</h4>
+      <div class="khb">${TUF.map(([n,f])=>`<span>${n} años</span><i class="${n==="25 a 34"?"on":""}" style="width:${f/2.4*100}%"></i><b>× ${f.toFixed(1)}</b>`).join("")}</div>
+      <p class="ksrc">Factor de precio de cada tramo frente al de 25 a 34 años, para titulares. Chile eliminó en 2020 la diferencia de precio por sexo.</p>${src("tuf")}`);
+    h+=box("¿Y el sexo?","o",`<div class="kpar"><div>Todas las edades<b>Mujeres: 14% más</b>USD $ 10,887 frente a 9,554 por persona</div><div>De 19 a 44 años<b>Mujeres: 58% más</b>sobre todo por maternidad</div><div>Desde los 65 años<b>Casi igual</b>USD $ 22,162 mujeres y 22,597 hombres</div></div>
+      <p class="ksrc">Gasto en salud por persona en Estados Unidos, 2020. Mide cuánto se gasta en atención, no el precio de un seguro.</p>${src("sexo")}`);
     h+=box("Precios de referencia en Ecuador","d",`<div class="kpar"><div>Plan de entrada<b>USD $ 30 al mes</b>con cobertura de USD $ 20,000</div><div>Gasto de una familia<b>Unos USD $ 234</b>según un informe regional</div><div>En América Latina<b>USD $ 200 a 400</b>al mes, por familia</div></div>
       <p class="ksrc">La cifra de USD $ 234 no indica periodo en la fuente; por el contexto entendemos que es mensual.</p>${src("pv25","vis24")}`);
     h+=box("Cuánto suben los costos médicos","d",`<div class="khb">${[["Ecuador",11,1],["Perú",8,0],["Chile",5.6,0]].map(([n,x,on])=>`<span>${n}</span><i class="${on?"on":""}" style="width:${x/11*100}%"></i><b>${x}%</b>`).join("")}</div>
@@ -585,7 +608,13 @@ function calcSale(){
     const pr=[`Fumar multiplica la prima por ${(T[s+2]/T[s]).toFixed(1)} a esta edad.`]; if(e<60) pr.push(`Esperar 10 años para contratar la multiplica por ${(VIDA[e+10][col]/x).toFixed(1)}.`);
     pr.push(s?`Un hombre del mismo perfil paga ${Math.round((T[2*f]/x-1)*100)}% más.`:`Una mujer del mismo perfil paga ${Math.round((1-T[1+2*f]/x)*100)}% menos.`);
     h+=box("Lo que más pesa en el precio","c",`<ul class="klist">${pr.map(t=>`<li>${t}</li>`).join("")}</ul><p class="ksrc">Proporciones calculadas sobre la tabla de Estados Unidos. La tabla solo publica la suma de USD $ 500,000.</p>`);
-    h+=box("Referencia en Ecuador","d",`<p>Una cobertura básica cuesta poco más de USD $ 5 al mes para una persona de veintitantos años, según un asesor financiero. No se encontró una tabla pública por edad y sexo en Ecuador; esa llegará con las tarifas de la agencia.</p>${src("ext26")}`);
+    const xe=Math.min(64,Math.max(20,+$("kx").value||40)), gi=Math.floor((xe-20)/5), sa=Math.max(1000,+$("kq").value||100000), an=q=>1-(1-q)**.2, q1=an(MORT[s][gi]), qo=an(MORT[1-s][gi]), mxm=an(MORT[s][8]);
+    h+=box("Simulación con la mortalidad de Ecuador","m",`<div class="kbig">${usd(q1*sa)} al año</div>
+      <p>Es el costo estadístico de cubrir ${usd(sa)} para ${s?"una mujer":"un hombre"} de ${20+gi*5} a ${24+gi*5} años: en Ecuador fallecen en un año unas ${(q1*1000).toFixed(1)} de cada 1,000 personas de ese grupo. Para ${s?"un hombre":"una mujer"} de la misma edad serían ${usd(qo*sa)}.</p>
+      <div class="kbars" role="img" aria-label="Costo estadístico anual por tramo de edad">${MORT[s].map((q,i)=>`<div class="${i===gi?"on":""}"><em>${mil(an(q)*sa)}</em><s style="height:${Math.max(1.5,an(q)/mxm*100)}%;border-radius:5px 5px 0 0"></s></div>`).join("")}</div>
+      <div class="kbl">${MORT[s].map((_,i)=>`<span>${20+i*5}</span>`).join("")}</div>
+      <p class="ksrc">Costo en USD $ al año según la edad de inicio del tramo. <b>No es una prima:</b> es la probabilidad de fallecer de toda la población multiplicada por la suma. Una prima real agrega gastos, margen e impuestos, y cambia con los exámenes médicos, el tabaco y la ocupación. Convertimos la probabilidad de cada tramo de cinco años a un año.</p>${src("oms")}`);
+    h+=box("Referencia en Ecuador","d",`<p>Una cobertura básica cuesta poco más de USD $ 5 al mes para una persona de veintitantos años, según un asesor financiero. No se encontró una tabla pública de precios por edad y sexo en Ecuador; esa llegará con las tarifas de la agencia.</p>${src("ext26")}`);
   }
   if(ramo==="hogar"){
     const rc=numDe(d.reconstruccion), ct=numDe(d.contenidos), alq=/alquil|arrend/i.test(d.tenencia||"");

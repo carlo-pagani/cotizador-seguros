@@ -10,7 +10,8 @@
 <style>
 :root{color-scheme:light;--mono:"Fira Mono",Monaco,Menlo,monospace;--ink:#1d1d1b;--mu:#605c55;--ln:#ddd6cc;--nv:#152238;--tl:#f08a6c;--g:#f6f3ef}
 *{box-sizing:border-box}
-body{margin:0;background:var(--g);color:var(--ink);font:16px/1.65 "Fira Sans",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(246,243,239,.84),rgba(246,243,239,.84)),url(fondo-hogar.jpg) center/cover no-repeat}
+body{margin:0;background:var(--g);isolation:isolate;color:var(--ink);font:16px/1.65 "Fira Sans",system-ui,sans-serif}
 h1,h2{font-family:var(--mono);font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--nv);text-wrap:balance}
 h1{font-size:clamp(28px,4vw,40px);margin:0 0 6px}
 h2{font-size:19px;margin:34px 0 8px}
