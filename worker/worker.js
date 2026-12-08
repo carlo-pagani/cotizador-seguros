@@ -69,7 +69,7 @@ export default {
 };
 
 // Compara solo letras y números, sin mayúsculas: el teclado del celular cambia guiones, espacios y mayúsculas.
-const soloCodigo = c => String(c || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const soloCodigo = c => String(c || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "").replace(/0/g, "o").replace(/[1i]/g, "l");
 const codigoValido = (env, c) => typeof c === "string" && soloCodigo(c).length >= 4 &&
   String(env.CODIGOS || "").split(",").map(soloCodigo).filter(Boolean).includes(soloCodigo(c));
 const tope = k => k === "adicional" ? 600 : 200;
@@ -96,7 +96,7 @@ async function ficha(req, body, env) {
 async function chat(req, body, env) {
   const { codigo, ramo, texto } = body || {};
   if (!codigoValido(env, codigo)) { // diagnóstico sin exponer códigos: solo tipo y longitudes
-    console.log("codigo rechazado", typeof codigo, soloCodigo(codigo).length, String(env.CODIGOS || "").split(",").map(s => soloCodigo(s).length).join("/"));
+    const e = soloCodigo(codigo), cl = x => /[0-9]/.test(x) ? "n" : "l"; console.log("codigo rechazado", typeof codigo, e.length, String(env.CODIGOS || "").split(",").map(soloCodigo).map(g => g.length !== e.length ? g.length : [...g].map((x, k) => x === e[k] ? "=" : cl(x) + cl(e[k])).join(" ")).join(" / "));
     return json(req, { error: "codigo" }, 401);
   }
   if (!RAMOS[ramo]) return json(req, { error: "datos" }, 400);
