@@ -117,6 +117,43 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 .inp{width:100%;padding:11px 12px;border:1.5px solid var(--ln);border-radius:8px;font:inherit;font-size:16px;background:#fff}
 .tag{display:inline-block;background:var(--tl2);color:var(--tl);padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700}
 .hide{display:none!important}
+#calc{margin-bottom:24px}
+#calc h3{margin-top:26px}
+.kleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 4px;font-size:14px;color:var(--mu)}
+.ktag{display:inline-block;font:500 12px var(--mono);padding:3px 9px;border-radius:6px;vertical-align:middle;white-space:nowrap}
+.kd{background:var(--il);color:var(--nv)}.kc{background:var(--tl2);color:#8a3a22}.ks{background:#fff;color:var(--nv);border:1.5px dashed var(--nv)}
+.kin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px 20px;margin-top:14px;padding:16px;background:var(--g);border-radius:12px}
+.kin label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.kin input[type=range]{width:100%;accent-color:var(--tl);height:32px}
+.kin .inp{padding:9px 10px}
+.kbig{font:700 clamp(24px,5vw,34px)/1.15 var(--mono);color:var(--nv);margin:8px 0 2px}
+.kbox{border:1px solid var(--ln);border-radius:12px;padding:16px 18px;margin-top:14px}
+.kbox h4{font:700 16px var(--mono);color:var(--nv);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ksrc{font-size:13px;color:var(--mu);margin-top:8px}
+.ksrc a,.kbox a{color:var(--nv)}
+.ktrack{position:relative;height:16px;background:var(--il3);border-radius:8px;margin:16px 0 4px}
+.ktrack i{position:absolute;top:0;bottom:0;background:var(--tl);border-radius:8px;transition:left .3s,width .3s}
+.ktrack b{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--nv);border-radius:2px}
+.kax{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
+.ksplit{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:12px 0 6px;font:500 12px var(--mono)}
+.ksplit span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap;transition:flex-basis .3s}
+.ksplit .yo{background:var(--tl);color:var(--nv)}.ksplit .as{background:var(--nv);color:#fff;flex:1}
+.kpar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:8px}
+.kpar div{background:var(--g);border-radius:10px;padding:10px 12px;font-size:14px}.kpar b{display:block;font:700 18px var(--mono);color:var(--nv)}
+.kalert{background:var(--tl2);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15px}
+.kbars{display:flex;align-items:flex-end;gap:6px;height:190px;margin-top:14px;border-bottom:2px solid var(--nv)}
+.kbars>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.kbars em{font:500 11px/1.2 var(--mono);color:var(--nv);font-style:normal;text-align:center;margin-bottom:4px}
+.kbars u{display:block;width:100%;max-width:64px;background:var(--il2);border-radius:5px 5px 0 0}
+.kbars s{display:block;width:100%;max-width:64px;background:var(--nv)}
+.kbars .on s{background:var(--tl)}.kbars .on em{font-weight:700}
+.kbl{display:flex;gap:6px;font-size:12px;color:var(--mu);margin-top:4px}.kbl span{flex:1;text-align:center;min-width:0}
+.khb{display:grid;grid-template-columns:minmax(90px,auto) 1fr auto;gap:6px 10px;align-items:center;font-size:14px;margin-top:10px}
+.khb i{display:block;height:16px;background:var(--il2);border-radius:0 5px 5px 0}.khb i.on{background:var(--tl)}.khb b{font:500 13px var(--mono)}
+.klist{margin:8px 0 0;padding-left:20px}.klist li{margin:6px 0}
+.kfin{background:var(--nv);color:#fff;border-radius:12px;padding:16px 18px;margin-top:20px;font-size:14px}
+.kfin .btn{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.ktrack i,.ksplit span{transition:none}}
 </style>
 </head>
 <body>
@@ -219,6 +256,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 </section>
 
 <section id="p4" class="hide">
+  <div class="card hide" id="calc"></div>
   <div class="grid">
     <div class="card">
       <div id="contacto">
@@ -264,7 +302,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 <footer><div class="wrap">Seguros Inteligentes · Cotizador guiado de seguros<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a></div></footer>
 <script>
 // Si hay una versión más nueva publicada, la carga sola (el alojamiento guarda la página hasta 10 minutos).
-const VERSION="1796699021"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) location.replace(location.pathname+"?v="+t);}).catch(()=>{});
+const VERSION="1796700599"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
 {
 const PRECIO = 10; // USD por consulta (Carlo, 7 dic 2026)
 const icon = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
@@ -368,8 +406,134 @@ let cierre=null;
 function cerrar(a){
   cierre=a; $("resumen").textContent=a.resumen; $("cobert").textContent=a.coberturas; $("alertas").textContent=a.alertas;
   $("contacto").classList.remove("hide"); $("nota").classList.remove("hide"); $("ntxt").value=""; $("nst").textContent=""; $("fin").classList.add("hide"); $("cst").textContent=""; $("cenv").disabled=false;
-  pintaFicha($("ficha2"),true); canalVe(); paso(4);
+  pintaFicha($("ficha2"),true); pintaCalc(); canalVe(); paso(4);
 }
+// ── Calculadora orientativa. Cada cifra sale de una fuente publicada (con enlace y fecha); el cálculo lo hace este código, no el asistente.
+const F={
+  prim26:["Primicias, 2 dic 2026","https://www.primicias.ec/economia/empresas/seguros-vehiculos-carros-venta-carros-lluvias-inundaciones-138422/"],
+  prim23:["Primicias, 22 abr 2023","https://primicias.ec/noticias/economia/seguros-robos-inseguridad-poliza"],
+  zur:["condiciones generales de una póliza de vehículos de Zurich Ecuador","https://edge.sitecorecloud.io/zurichinsurf8c0-zwpshared-prod-d824/media/project/zurich-headless/ecuador/docs/condiciones-generales/condiciones-generales-por-ramo/vh-013-poliza-de-seguro-contra-todo-riesgo-de-vehiculos-cc.pdf"],
+  exp26:["Expreso, 3 jun 2026","https://www.expreso.ec/ciencia-y-tecnologia/seguro-vehicular-ecuador-7-10-carros-circulan-proteccion-284380.html"],
+  fed23:["Primicias, 1 dic 2023","https://primicias.ec/noticias/economia/carros-seguros-robos-inseguridad"],
+  pv25:["Primicias, 22 sep 2025","https://www.primicias.ec/economia/empresas/seguros-salud-medicina-perepagada-aseguradoras-estudio-superintendencia-105059/"],
+  vis24:["Vistazo, 5 nov 2024","https://www.vistazo.com/amp/negocios/2024-11-05-crece-demanda-seguros-medicos-privados-ecuador-AE8251299"],
+  ges25:["Primicias, 10 oct 2025","https://www.primicias.ec/revistagestion/analisis/costos-medicos-seguros-salud-ecuador-106962/"],
+  exp25:["Expreso, 10 oct 2025","https://www.expreso.ec/actualidad/economia/julio-tarre-equilibrar-los-costos-de-seguros-requiere-una-estructura-distinta-260243.html"],
+  ley:["Ley de salud prepagada, art. 34 (RO Suplemento 863, 17 oct 2016)","https://salud.gob.ec/wp-content/uploads/2019/04/LEY-FUNCIONAMIENTO-DE-LAS-EMPRESAS-PRIVADAS-DE-SALUD-RO-863-17-10-2016.pdf"],
+  nw:["NerdWallet, con datos de LifeStein vigentes al 1 oct 2026","https://www.nerdwallet.com/insurance/life/learn/average-life-insurance-rates"],
+  ext26:["Extra, 20 may 2026","https://www.extra.ec/noticia/economia/seguro-vida-ecuador-evitar-errores-momento-contratar-154038.html"],
+  uni23:["El Universo, 21 mar 2023","https://www.eluniverso.com/noticias/ecuador/se-puede-asegurar-una-vivienda-contra-terremotos-nota/"],
+  chubb:["Chubb Ecuador","https://www.chubb.com/ec-es/personas-y-familias/ideas/seguro-contra-incendio-y-terremoto-ecuador.html"]
+};
+const src=(...k)=>`<p class="ksrc">Fuente: ${k.map(x=>`<a href="${F[x][1]}" target="_blank" rel="noopener">${F[x][0]}</a>`).join("; ")}.</p>`;
+const TG={d:["Dato publicado","kd"],c:["Cálculo","kc"],s:["Supuesto","ks"],o:["Otro mercado","ks"],n:["Norma","kd"]};
+const tg=t=>`<span class="ktag ${TG[t][1]}">${TG[t][0]}</span>`;
+const usd=n=>"USD $ "+Math.round(n).toLocaleString("en-US");
+const mil=n=>Math.round(n).toLocaleString("en-US");
+const numDe=s=>{const m=String(s||"").replace(/,/g,"").match(/\d+(\.\d+)?/);return m?+m[0]:null;};
+const anioDe=s=>{const m=String(s||"").match(/\b(19|20)\d\d\b/);return m?+m[0]:null;};
+const dijoNo=s=>/^\s*(no\b|ningun|sin\b)/i.test(String(s||""));
+const box=(t,tag,h)=>`<div class="kbox"><h4>${t} ${tag?tg(tag):""}</h4>${h}</div>`;
+const VIDA={20:[209,175,739,550],30:[213,182,788,645],40:[321,278,1448,1152],50:[810,636,3495,2560],60:[2335,1640,8435,5965]}; // prima anual en USD: hombre, mujer, hombre que fuma, mujer que fuma
+
+function pintaCalc(){
+  const el=$("calc"), d=datos; if(!ramo){el.classList.add("hide");return;}
+  let inp="";
+  if(ramo==="auto"){
+    const v=Math.min(150000,Math.max(2000,numDe(d.valor)||15000));
+    inp=`<div><label for="kv">Valor del vehículo: <span id="kvt"></span></label><input type="range" id="kv" min="2000" max="150000" step="500" value="${v}"></div>
+      <div><label for="ka">Año del vehículo</label><input class="inp" id="ka" type="number" inputmode="numeric" min="1950" max="2030" value="${anioDe(d.anio)||""}"></div>
+      <div><label for="kr">Costo de una reparación: <span id="krt"></span></label><input type="range" id="kr" min="0" max="100" step="1" value="30"></div>`;
+  }else if(ramo==="salud"){
+    const p=numDe(d.presupuesto);
+    inp=`<div><label for="kp">Prima mensual de partida (USD)</label><input class="inp" id="kp" type="number" inputmode="decimal" min="5" max="5000" value="${p&&p>=5?p:30}"><p class="note">${p&&p>=5?"Partimos del presupuesto mensual que indicaste. Puedes cambiarlo.":"Partimos del plan de entrada publicado. Puedes cambiarlo."}</p></div>`;
+  }else if(ramo==="vida"){
+    const e=numDe(d.edad), ed=e?Math.min(60,Math.max(20,Math.round(e/10)*10)):40, mu=/mujer/i.test(d.sexo||""), fu=!!d.fumador&&!dijoNo(d.fumador);
+    inp=`<div><label for="ke">Edad</label><select class="inp" id="ke">${[20,30,40,50,60].map(x=>`<option${x===ed?" selected":""}>${x}</option>`).join("")}</select>${e&&e!==ed?`<p class="note">La tabla va por décadas. Usamos la más cercana a tus ${e} años.</p>`:""}</div>
+      <div><label for="ks">Sexo</label><select class="inp" id="ks"><option value="0"${mu?"":" selected"}>Hombre</option><option value="1"${mu?" selected":""}>Mujer</option></select></div>
+      <div><label for="kf">¿Fuma?</label><select class="inp" id="kf"><option value="0"${fu?"":" selected"}>No</option><option value="1"${fu?" selected":""}>Sí</option></select></div>`;
+  }
+  el.innerHTML=`<span class="tag">Para que no haya sorpresas</span>
+    <h2 style="margin:12px 0 6px">Lo que puedes esperar</h2>
+    <p>Cifras orientativas para tu seguro de ${RAMOS[ramo].n.toLowerCase()}, tomadas de fuentes publicadas. No son una cotización: el precio y las condiciones los confirma el asesor con la aseguradora.</p>
+    <div class="kleg" aria-label="Cómo leer las etiquetas"><span>${tg("d")} lo dice la fuente</span><span>${tg("c")} cuenta hecha con el dato</span><span>${tg("s")} hipótesis nuestra, no comprobada</span></div>
+    ${inp?`<div class="kin">${inp}</div>`:""}<div id="kout" aria-live="polite"></div>
+    <div class="kfin">Todas las cifras son antes de impuestos y cargos, y pueden variar según la aseguradora, el plan y tu caso. Sirven para que llegues informado a la propuesta del asesor.<button type="button" class="btn" id="kir">Continuar: enviar mis datos al asesor</button></div>`;
+  el.classList.remove("hide");
+  el.querySelectorAll(".kin input,.kin select").forEach(i=>i.addEventListener("input",calcSale));
+  $("kir").addEventListener("click",()=>$("contacto").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
+  calcSale();
+}
+
+function calcSale(){
+  const d=datos, o=$("kout"); let h="";
+  if(ramo==="auto"){
+    const v=+$("kv").value, an=+$("ka").value||null, r=Math.round(v*(+$("kr").value)/100/50)*50;
+    $("kvt").textContent=usd(v); $("krt").textContent=usd(r);
+    const [lo,hi,tr]=v>35000?[2,2.5,"de más de USD $ 35,000"]:v>=20000?[3,3.5,"de USD $ 20,000 a 35,000"]:[2,4,"de menos de USD $ 20,000, donde la tasa llega hasta 4%"];
+    h+=box("Prima anual estimada","c",`<div class="kbig">${usd(v*lo/100)} a ${mil(v*hi/100)} al año</div>
+      <p>Es decir, entre ${usd(v*lo/1200)} y ${mil(v*hi/1200)} al mes. Tasa de ${lo}% a ${hi}% del valor asegurado para autos ${tr}.</p>
+      <div class="ktrack" role="img" aria-label="Tu tramo va de ${lo}% a ${hi}% dentro del rango del mercado, de 2% a 4%"><i style="left:${(lo-1.5)/3*100}%;width:${(hi-lo)/3*100}%"></i></div>
+      <div class="kax"><span>1.5%</span><span>2%</span><span>2.5%</span><span>3%</span><span>3.5%</span><span>4%</span><span>4.5%</span></div>
+      ${src("prim26")}`);
+    const base=Math.max(.1*r,.01*v), dl=Math.min(r,Math.max(base,250)), dh=Math.min(r,Math.max(base,400)), pt=.75*v, total=r>=pt;
+    h+=box("Si tienes un siniestro","c",`<p>Mueve el control «Costo de una reparación» para ver cuánto pagarías tú.</p>
+      ${r>0?`<div class="ksplit" role="img" aria-label="De una reparación de ${usd(r)}, tu parte sería de ${usd(dl)} a ${mil(dh)}"><span class="yo" style="flex-basis:${Math.max(12,(dl+dh)/2/r*100)}%">Tú</span><span class="as">Aseguradora</span></div>
+      <div class="kpar"><div>Reparación<b>${usd(r)}</b></div><div>Tu parte (deducible)<b>${dl===dh?usd(dl):usd(dl)+" a "+mil(dh)}</b></div><div>Paga la aseguradora<b>${dl===dh?usd(r-dl):usd(r-dh)+" a "+mil(r-dl)}</b></div></div>`:""}
+      <p class="ksrc">El deducible es el mayor entre 10% del siniestro, 1% del valor asegurado y un mínimo de USD $ 250 a 400.</p>${src("prim23")}
+      <div class="ktrack" role="img" aria-label="La reparación equivale a ${Math.round(r/v*100)}% del valor; la pérdida total puede declararse desde 75%"><i style="left:0;width:${r/v*100}%"></i><b style="left:75%"></b></div>
+      <div class="kax"><span>0%</span><span>Pérdida total: 75% (${usd(pt)})</span><span>100%</span></div>
+      <div class="kalert">${total?`<b>Con ${usd(r)} de reparación ya se supera el umbral.</b> La aseguradora puede declarar pérdida total y pagar el valor comercial del auto, no la reparación.`:`Desde ${usd(pt)} de reparación, la aseguradora puede declarar pérdida total y pagar el valor comercial del auto en lugar de repararlo.`}</div>
+      ${src("zur")}`);
+    const ed=an?new Date().getFullYear()-an:null, av=[];
+    if(ed!==null&&ed>15) av.push(`${tg("d")} <b>Tu auto tiene ${ed} años.</b> Según una asesora de seguros, los vehículos de hasta 15 años acceden a pólizas de pérdida total. Pregunta qué opciones existen para el tuyo. ${src("exp26")}`);
+    if(ed!==null&&ed>15) av.push(`${tg("s")} <b>Un auto difícil de reemplazar puede costar más o quedar fuera del todo riesgo.</b> No hay una tarifa publicada para autos clásicos. Lo deducimos del umbral de pérdida total y de la regla de repuestos: una reparación mediana puede acercarse al 75% si las piezas son caras de conseguir.`);
+    av.push(`${tg("d")} <b>Repuestos importados.</b> La demora de la importación y los gastos para acelerarla no se indemnizan. Si la pieza ya no existe en fábrica, se paga en efectivo su precio promedio del último semestre con existencias (art. 10.1 b). ${src("zur")}`);
+    if(d.accesorios&&!dijoNo(d.accesorios)) av.push(`${tg("d")} <b>Declaraste accesorios no originales.</b> Solo quedan amparados si constan en la póliza, están fijos al vehículo y se paga una prima adicional (art. 5.2). ${src("zur")}`);
+    av.push(`${tg("d")} <b>Asegura el auto por lo que vale.</b> Si el valor asegurado es menor al real, asumes la parte proporcional de cada siniestro (art. 10.2). ${src("zur")}`);
+    if(d.rastreo&&dijoNo(d.rastreo)) av.push(`${tg("d")} <b>No tienes rastreo satelital.</b> Las aseguradoras lo piden como garantía y, según el gremio Fedeseg, sin él el seguro costaría más. ${src("fed23")}`);
+    h+=box("Avisos para tu caso","",`<ul class="klist" style="list-style:none;padding:0">${av.map(a=>`<li style="margin:12px 0">${a}</li>`).join("")}</ul><p class="ksrc">Las cláusulas citadas son de una sola aseguradora. Otras pólizas pueden fijar porcentajes distintos.</p>`);
+  }
+  if(ramo==="salud"){
+    const p=Math.min(5000,Math.max(5,+$("kp").value||30)), L=[...Array(6)].map((_,i)=>p*1.11**i), H=L.map((_,i)=>p*1.13**i), mx=H[5];
+    h+=box("Cómo podría subir tu prima en 5 años","s",`<div class="kbig">De ${usd(p)} a entre ${mil(L[5])} y ${mil(H[5])} al mes</div>
+      <p>Es lo que pasaría si tu prima subiera al ritmo de los costos médicos, entre 11% y 13% al año. Es un escenario, no un pronóstico: las fuentes miden costos médicos, no primas.</p>
+      <div class="kbars" role="img" aria-label="Prima mensual proyectada: hoy ${usd(p)}; en cinco años, entre ${usd(L[5])} y ${mil(H[5])}">${L.map((l,i)=>`<div class="${i?"":"on"}"><em>${i?mil(l)+"<br>a "+mil(H[i]):mil(l)}</em>${i?`<u style="height:${(H[i]-l)/mx*100}%"></u>`:""}<s style="height:${l/mx*100}%"></s></div>`).join("")}</div>
+      <div class="kbl">${["Hoy","Año 1","Año 2","Año 3","Año 4","Año 5"].map(x=>`<span>${x}</span>`).join("")}</div>
+      <p class="ksrc">Valores en USD $ al mes. La franja clara es la diferencia entre subir 11% y 13% al año.</p>${src("ges25")}`);
+    h+=box("Precios de referencia en Ecuador","d",`<div class="kpar"><div>Plan de entrada<b>USD $ 30 al mes</b>con cobertura de USD $ 20,000</div><div>Gasto de una familia<b>Unos USD $ 234</b>según un informe regional</div><div>En América Latina<b>USD $ 200 a 400</b>al mes, por familia</div></div>
+      <p class="ksrc">La cifra de USD $ 234 no indica periodo en la fuente; por el contexto entendemos que es mensual.</p>${src("pv25","vis24")}`);
+    h+=box("Cuánto suben los costos médicos","d",`<div class="khb">${[["Ecuador",11,1],["Perú",8,0],["Chile",5.6,0]].map(([n,x,on])=>`<span>${n}</span><i class="${on?"on":""}" style="width:${x/11*100}%"></i><b>${x}%</b>`).join("")}</div>
+      <p class="ksrc">Aumento anual del costo de la atención médica, según la encuesta WTW Global Medical Trends 2025 citada por un gerente del sector.</p>${src("ges25")}`);
+    h+=box("Por qué sube una póliza de salud","d",`<ul class="klist"><li><b>Los costos médicos crecen más que los ingresos de las empresas:</b> 13% frente a 7% al año.</li><li><b>Cambio de rango de edad:</b> al cumplir cierta edad se pasa a otra tarifa. Pide al asesor la tabla de rangos de tu plan.</li><li><b>Los aumentos son generales, no individuales:</b> un tratamiento de USD $ 60,000 se reparte entre todos los afiliados, aunque tú no hayas usado el seguro.</li><li><b>Más enfermedades crónicas</b> como hipertensión y diabetes, también en personas jóvenes.</li><li><b>Medicinas, insumos y equipos importados,</b> cuyos precios suben a nivel mundial.</li></ul>${src("ges25","exp25")}`);
+    h+=box("Preexistencias","n",`<p>Las condiciones preexistentes declaradas se cubren después de 24 meses de carencia, hasta 20 salarios básicos unificados al año, en contratos individuales.</p>${src("ley")}`);
+  }
+  if(ramo==="vida"){
+    const e=+$("ke").value, s=+$("ks").value, f=+$("kf").value, col=s+2*f, T=VIDA[e], x=T[col], quien=`${s?"mujer":"hombre"} de ${e} años que ${f?"fuma":"no fuma"}`, mx=Math.max(...Object.values(VIDA).map(t=>t[col]));
+    h+=box("Prima de referencia en Estados Unidos","o",`<div class="kbig">${usd(x)} al año</div>
+      <p>Unos ${usd(x/12)} al mes para ${s?"una":"un"} ${quien}, con buena salud, por un seguro temporal de USD $ 500,000 a 20 años. <b>Es un precio de Estados Unidos, no de Ecuador:</b> allá cambian la mortalidad, los costos y la regulación. Sirve para ver cuánto pesan la edad, el sexo y el tabaco, no cuánto costará tu póliza.</p>
+      <div class="kbars" role="img" aria-label="Prima anual por edad para el mismo perfil">${[20,30,40,50,60].map(a=>`<div class="${a===e?"on":""}"><em>${mil(VIDA[a][col])}</em><s style="height:${Math.max(1.5,VIDA[a][col]/mx*100)}%;border-radius:5px 5px 0 0"></s></div>`).join("")}</div>
+      <div class="kbl">${[20,30,40,50,60].map(a=>`<span>${a} años</span>`).join("")}</div>
+      <p class="ksrc">Prima anual en USD $ según la edad, para el mismo sexo y hábito. Cada valor promedia las tres tarifas más bajas.</p>${src("nw")}`);
+    const mxp=Math.max(...T), P=["Hombre, no fuma","Mujer, no fuma","Hombre, fuma","Mujer, fuma"];
+    h+=box(`A los ${e} años, según el perfil`,"o",`<div class="khb">${P.map((n,i)=>`<span>${n}</span><i class="${i===col?"on":""}" style="width:${T[i]/mxp*100}%"></i><b>${usd(T[i])}</b>`).join("")}</div>${src("nw")}`);
+    const pr=[`Fumar multiplica la prima por ${(T[s+2]/T[s]).toFixed(1)} a esta edad.`]; if(e<60) pr.push(`Esperar 10 años para contratar la multiplica por ${(VIDA[e+10][col]/x).toFixed(1)}.`);
+    pr.push(s?`Un hombre del mismo perfil paga ${Math.round((T[2*f]/x-1)*100)}% más.`:`Una mujer del mismo perfil paga ${Math.round((1-T[1+2*f]/x)*100)}% menos.`);
+    h+=box("Lo que más pesa en el precio","c",`<ul class="klist">${pr.map(t=>`<li>${t}</li>`).join("")}</ul><p class="ksrc">Proporciones calculadas sobre la tabla de Estados Unidos. La tabla solo publica la suma de USD $ 500,000.</p>`);
+    h+=box("Referencia en Ecuador","d",`<p>Una cobertura básica cuesta poco más de USD $ 5 al mes para una persona de veintitantos años, según un asesor financiero. No se encontró una tabla pública por edad y sexo en Ecuador; esa llegará con las tarifas de la agencia.</p>${src("ext26")}`);
+  }
+  if(ramo==="hogar"){
+    const rc=numDe(d.reconstruccion), ct=numDe(d.contenidos), alq=/alquil|arrend/i.test(d.tenencia||"");
+    if(rc||ct) h+=box("Lo que vas a asegurar","c",`<div class="kpar">${rc&&!alq?`<div>Estructura<b>${usd(rc)}</b></div>`:""}${ct?`<div>Contenidos<b>${usd(ct)}</b></div>`:""}${rc&&ct&&!alq?`<div>Total<b>${usd(rc+ct)}</b></div>`:""}</div>${alq?`<p class="ksrc">Como alquilas, lo habitual es asegurar solo tus contenidos; la estructura le corresponde al propietario. Confírmalo con el asesor.</p>`:""}`);
+    h+=box("Precios de entrada publicados","d",`<div class="kpar"><div>Solo contenidos<b>Desde USD $ 10.61 al mes</b></div><div>Estructura y contenidos<b>Desde USD $ 18.45 al mes</b></div></div>
+      <p class="ksrc">Tarifas mínimas de un plan de una aseguradora en 2023. Son una referencia antigua y de un solo plan; el valor sube según los datos de la vivienda. No se encontró una tasa pública sobre el valor asegurado.</p>${src("uni23")}`);
+    const va=[`<b>Valor asegurado</b> de la estructura y de los contenidos.`,`<b>Ubicación${d.ciudad?" ("+esc(d.ciudad)+")":""}:</b> el riesgo sísmico, volcánico o de inundación cambia según la zona.`,`<b>Tipo y antigüedad de la construcción${anioDe(d.antiguedad)?" (año "+anioDe(d.antiguedad)+")":""}.</b>`,`<b>Coberturas incluidas</b> y las que se contratan aparte.`,`<b>Deducible:</b> cuanto más alto, menor la prima.`];
+    if(d.terremoto&&!dijoNo(d.terremoto)) va.push(`<b>Pediste cobertura de terremoto.</b> Su deducible suele fijarse como porcentaje del valor asegurado, no del daño. Pide ese porcentaje por escrito: la fuente no dice cuál es.`);
+    h+=box("Qué cambia el precio","d",`<ul class="klist">${va.map(t=>`<li>${t}</li>`).join("")}</ul>${src("chubb")}`);
+  }
+  o.innerHTML=h;
+}
+
 const canalVe=()=>{const w=document.querySelector("input[name=canal]:checked").value==="whatsapp";$("gtel").classList.toggle("hide",!w);$("gmail").classList.toggle("hide",w);$("cst").textContent="";};
 document.querySelectorAll("input[name=canal]").forEach(r=>r.addEventListener("change",canalVe));
 $("corregir").addEventListener("click",()=>{ paso(3); $("env").disabled=false; burbuja("Dime qué dato quieres corregir y lo actualizo en tu ficha.","sis"); $("txt").focus(); });
@@ -401,7 +565,20 @@ $("nenv").addEventListener("click",async()=>{
 });
 $("reini").addEventListener("click",()=>paso(1));
 $("volverb").addEventListener("click",()=>paso(pasoAct));
-paso(1);
+// Demostración sin código ni IA: ?demo=auto|salud|vida|hogar abre el cierre con datos de ejemplo, para enseñar la calculadora.
+const DEMO={
+  auto:{marca_modelo:"Chevrolet Tracker LT",anio:"2021",valor:"USD $ 24,000",uso:"Particular",ciudad:"Quito",conductor:"38 años, 18 años de licencia",rastreo:"No tiene",financiado:"No",cobertura:"Todo riesgo",accesorios:"Aros y radio por USD $ 1,200"},
+  salud:{personas:"Mujer de 36, hombre de 38 y un niño de 6",fumador:"No",ciudad:"Guayaquil",iess:"Sí, IESS",preexistencias:"Hipertensión controlada",red:"Sin preferencia",presupuesto:"USD $ 180 al mes"},
+  vida:{edad:"42",sexo:"Hombre",fumador:"No",ocupacion:"Contador",dependientes:"Esposa y dos hijos",ingresos:"USD $ 36,000",deudas:"Hipoteca de USD $ 60,000",suma:"USD $ 150,000",tipo:"Solo protección",salud:"Sin condiciones",beneficiarios:"Esposa e hijos"},
+  hogar:{tenencia:"Propio",tipo:"Casa",ciudad:"Cuenca, El Vergel",reconstruccion:"USD $ 120,000",contenidos:"USD $ 25,000",antiguedad:"2008",seguridad:"Alarma y cerco",terremoto:"Sí",hipoteca:"No"}
+};
+const dm=new URLSearchParams(location.search).get("demo");
+if(DEMO[dm]){
+  ramo=dm; datos=DEMO[dm]; $("flujo").style.backgroundImage=`url(img-${dm}.jpg)`;
+  cerrar({resumen:"Este es un ejemplo de demostración con datos inventados, para mostrar cómo se ve el cierre de una consulta.",coberturas:"En una consulta real, aquí aparecen las coberturas que conviene comparar según lo que la persona contó.",alertas:"En una consulta real, aquí aparecen los puntos que el asesor debe confirmar con la aseguradora."});
+  $("contacto").innerHTML='<span class="tag">Ejemplo de demostración</span><h2 style="margin:12px 0 8px">Así termina una consulta</h2><p>En una consulta real, aquí la persona deja su contacto para recibir las propuestas del asesor.</p><a class="btn" href="./" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:14px">Ir al inicio</a>';
+  $("nota").classList.add("hide"); $("kir").classList.add("hide");
+} else paso(1);
 }
 </script>
 </body>
