@@ -306,7 +306,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 <footer><div class="wrap">Seguros Inteligentes · Cotizador guiado de seguros<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a></div></footer>
 <script>
 // Si hay una versión más nueva publicada, la carga sola (el alojamiento guarda la página hasta 10 minutos).
-const VERSION="1796700790"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
+const VERSION="1796700955"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
 {
 const PRECIO = 10; // USD por consulta (Carlo, 7 dic 2026)
 const icon = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
@@ -344,7 +344,7 @@ function paso(n){
 }
 document.querySelectorAll(".ramo").forEach(b=>b.addEventListener("click",()=>elegir(b.dataset.k)));
 function elegir(k){
-  ramo=k; hist=[]; const r=RAMOS[ramo]; $("flujo").style.backgroundImage=`url(img-${k}.jpg)`;
+  ramo=k; hist=[]; const r=RAMOS[ramo]; $("flujo").style.backgroundImage=`url(fondo-${k}.jpg)`;
   $("p2t").textContent=`Seguro de ${r.n.toLowerCase()}`; $("p2d").textContent=r.d;
 
   $("c2t").innerHTML = (ramo==="salud"||ramo==="vida")
@@ -578,7 +578,7 @@ const DEMO={
 };
 const dm=new URLSearchParams(location.search).get("demo");
 if(DEMO[dm]){
-  ramo=dm; datos=DEMO[dm]; $("flujo").style.backgroundImage=`url(img-${dm}.jpg)`;
+  ramo=dm; datos=DEMO[dm]; $("flujo").style.backgroundImage=`url(fondo-${dm}.jpg)`;
   cerrar({resumen:"Este es un ejemplo de demostración con datos inventados, para mostrar cómo se ve el cierre de una consulta.",coberturas:"En una consulta real, aquí aparecen las coberturas que conviene comparar según lo que la persona contó.",alertas:"En una consulta real, aquí aparecen los puntos que el asesor debe confirmar con la aseguradora."});
   $("contacto").innerHTML='<span class="tag">Ejemplo de demostración</span><h2 style="margin:12px 0 8px">Así termina una consulta</h2><p>En una consulta real, aquí la persona deja su contacto para recibir las propuestas del asesor.</p><a class="btn" href="./" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:14px">Ir al inicio</a>';
   $("nota").classList.add("hide"); $("kir").classList.add("hide");
