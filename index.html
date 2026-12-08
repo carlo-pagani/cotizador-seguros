@@ -321,7 +321,7 @@ $("pagar").addEventListener("click",()=>{ $("pagar").disabled=true; codigo=$("co
 
 function pintaFicha(el,fin){
   const r=RAMOS[ramo];
-  el.innerHTML=r.f.map(([k,l])=>{const v=datos[k];return `<li class="${v?"":"vacio"}"><span>${esc(l)}</span><b>${v?esc(v):fin?"no se preguntó":"pendiente"}</b></li>`}).join("");
+  el.innerHTML=r.f.filter(f=>fin||datos[f[0]]).map(([k,l])=>{const v=datos[k];return `<li class="${v?"":"vacio"}"><span>${esc(l)}</span><b>${v?esc(v):fin?"no se preguntó":"pendiente"}</b></li>`}).join("")||`<li class="vacio"><b>Aquí irán apareciendo tus respuestas.</b></li>`;
   const req=r.f.filter(f=>f[2]), ok=req.filter(f=>datos[f[0]]).length;
   $("barra").style.width=`${Math.round(ok/req.length*100)}%`;
   $("avance").textContent=`${ok} de ${req.length} datos necesarios`;
