@@ -302,7 +302,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 <footer><div class="wrap">Seguros Inteligentes · Cotizador guiado de seguros<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a></div></footer>
 <script>
 // Si hay una versión más nueva publicada, la carga sola (el alojamiento guarda la página hasta 10 minutos).
-const VERSION="1796700599"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
+const VERSION="1796700658"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
 {
 const PRECIO = 10; // USD por consulta (Carlo, 7 dic 2026)
 const icon = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
@@ -528,7 +528,7 @@ function calcSale(){
     h+=box("Precios de entrada publicados","d",`<div class="kpar"><div>Solo contenidos<b>Desde USD $ 10.61 al mes</b></div><div>Estructura y contenidos<b>Desde USD $ 18.45 al mes</b></div></div>
       <p class="ksrc">Tarifas mínimas de un plan de una aseguradora en 2023. Son una referencia antigua y de un solo plan; el valor sube según los datos de la vivienda. No se encontró una tasa pública sobre el valor asegurado.</p>${src("uni23")}`);
     const va=[`<b>Valor asegurado</b> de la estructura y de los contenidos.`,`<b>Ubicación${d.ciudad?" ("+esc(d.ciudad)+")":""}:</b> el riesgo sísmico, volcánico o de inundación cambia según la zona.`,`<b>Tipo y antigüedad de la construcción${anioDe(d.antiguedad)?" (año "+anioDe(d.antiguedad)+")":""}.</b>`,`<b>Coberturas incluidas</b> y las que se contratan aparte.`,`<b>Deducible:</b> cuanto más alto, menor la prima.`];
-    if(d.terremoto&&!dijoNo(d.terremoto)) va.push(`<b>Pediste cobertura de terremoto.</b> Su deducible suele fijarse como porcentaje del valor asegurado, no del daño. Pide ese porcentaje por escrito: la fuente no dice cuál es.`);
+    if(d.terremoto&&!dijoNo(d.terremoto)) va.push(`<b>Pediste cobertura de terremoto.</b> Su deducible suele fijarse como porcentaje del valor asegurado. Pide ese porcentaje por escrito: la fuente no dice cuál es.`);
     h+=box("Qué cambia el precio","d",`<ul class="klist">${va.map(t=>`<li>${t}</li>`).join("")}</ul>${src("chubb")}`);
   }
   o.innerHTML=h;
