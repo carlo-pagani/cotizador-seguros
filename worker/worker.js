@@ -4,7 +4,7 @@
 // Secretos: ANTHROPIC_API_KEY (cuenta de Carlo), CODIGOS (códigos de acceso separados por coma).
 // KV: GASTO (contador diario de mensajes y fichas terminadas con su contacto). No guarda conversaciones.
 
-const MODELO = "claude-opus-5-5";
+const MODELOS = ["claude-sonnet-5-5", "claude-opus-5-5"]; // el primero es el habitual; el segundo entra solo si la API rechaza al primero
 const MAX_TURNOS = 30;          // mensajes de la persona por consulta
 const MAX_MENSAJES_DIA = 600;   // tope global diario (unas 20 consultas completas)
 const ORIGENES = ["https://seguros-inteligentes.com", "http://seguros-inteligentes.com",
@@ -129,19 +129,21 @@ async function chat(req, body, env) {
         properties: { resumen: { type: "string" }, coberturas: { type: "string" }, alertas: { type: "string" } } } },
   ];
 
-  let textoIA = "", final = null;
+  let textoIA = "", final = null, mi = 0;
   for (let vuelta = 0; vuelta < 6; vuelta++) { // tope de vueltas del ciclo de herramientas
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const pedir = () => fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY,
         "anthropic-version": "2026-10-21", "anthropic-beta": "server-side-fallback-2026-07-01" },
       body: JSON.stringify({
-        model: MODELO, max_tokens: 4000, fallbacks: "default",
+        model: MODELOS[mi], max_tokens: 4000, fallbacks: "default",
         output_config: { effort: "low" },
         system: [{ type: "text", text: instrucciones(ramo), cache_control: { type: "ephemeral" } }],
         tools, messages: mensajes,
       }),
     });
+    let r = await pedir();
+    if (!r.ok && mi === 0 && r.status >= 400 && r.status < 500 && r.status !== 429) { console.error("modelo rechazado", MODELOS[0], r.status, (await r.text()).slice(0, 300)); mi = 1; r = await pedir(); }
     if (!r.ok) {
       console.error("anthropic", r.status, (await r.text()).slice(0, 500));
       return json(req, { error: r.status === 429 || r.status === 529 ? "ocupado" : "ia" }, 502);
