@@ -16,7 +16,15 @@
 :root{color-scheme:light;--mono:"Fira Mono",Monaco,Menlo,monospace;--ink:#1d1d1b;--mu:#605c55;--ln:#ddd6cc;--on:#fff}
 :root{--nv:#152238;--tl:#f08a6c;--tl2:#fde6de;--g:#f6f3ef;--bl:#e9ecf1;--il:#dfe3ea;--il2:#c4cad6;--il3:#f1f3f6;--hv:#e0735a;--on:#152238}
 *{box-sizing:border-box;min-width:0}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(246,243,239,.86),rgba(246,243,239,.86)),url(fondo-vida.jpg) center/cover no-repeat}
+#bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--g)}
+#bgfx i{position:absolute;inset:-7%;background:center/cover no-repeat;opacity:0;transition:opacity 2.4s ease;animation:kb 26s ease-in-out infinite alternate;will-change:transform,opacity}
+#bgfx i+i{animation-name:kb2;animation-duration:31s}
+#bgfx i.on{opacity:1}
+#bgfx::after{content:"";position:absolute;inset:0;background:rgba(246,243,239,.84);transition:background 1s}
+#bgfx.osc::after{background:transparent}
+@keyframes kb{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.13) translate3d(-2.6%,-2%,0)}}
+@keyframes kb2{from{transform:scale(1.12) translate3d(2.4%,1.6%,0)}to{transform:scale(1) translate3d(-1%,-1%,0)}}
+@media(prefers-reduced-motion:reduce){#bgfx i{animation:none;transition:none}}
 body{margin:0;background:transparent;isolation:isolate;color:var(--ink);font:16px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--mono);font-weight:700;letter-spacing:-.02em;line-height:1.12;margin:0;text-wrap:balance;color:var(--nv)}
 h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(24px,3vw,30px)}h3{font-size:18px;font-weight:700}
@@ -78,7 +86,7 @@ footer{background:var(--nv);color:rgba(255,255,255,.75);font-size:14px;text-alig
 footer .wrap{padding-block:26px}
 footer a{color:#fff;text-decoration:none;margin:0 8px}
 /* flujo */
-#flujo{position:relative;background:var(--nv) center/cover no-repeat;min-height:calc(100vh - 68px)}
+#flujo{position:relative;min-height:calc(100vh - 68px)}
 #flujo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--nv) 78%,transparent),color-mix(in srgb,var(--nv) 52%,transparent))}
 #flujo>.wrap{position:relative}
 #flujo .steps li{background:rgba(255,255,255,.9)}
@@ -166,6 +174,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 </style>
 </head>
 <body>
+<div id="bgfx" aria-hidden="true"><i></i><i></i></div>
 <nav><div class="wrap">
   <div class="logo"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" style="fill:var(--tl)"/><path d="M12 31c0 3 9 3 9 0s-9-4-9-7 9-3 9 0" fill="none" stroke="#152238" stroke-width="4" stroke-linecap="round"/><path d="M31 22v12" stroke="#152238" stroke-width="4.5" stroke-linecap="round"/><path d="M30 16l5-5" stroke="#152238" stroke-width="4" stroke-linecap="round"/></svg><span>Seguros Inteligentes<small>Tu seguro, bien cotizado</small></span></div>
   <ul><li><a href="#ramos-sec" data-ir>Seguros</a></li><li><a href="#por" data-ir>Por qué nosotros</a></li><li><a href="#como" data-ir>Cómo funciona</a></li></ul>
@@ -315,7 +324,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 <footer><div class="wrap">Seguros Inteligentes · Cotizador guiado de seguros<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a></div></footer>
 <script>
 // Si hay una versión más nueva publicada, la carga sola (el alojamiento guarda la página hasta 10 minutos).
-const VERSION="1796701547"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
+const VERSION="1796701659"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
 {
 const PRECIO = 10; // USD por consulta (Carlo, 7 dic 2026)
 const icon = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
@@ -332,6 +341,11 @@ const RAMOS = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let ramo=null, datos={}, hist=[], turnos=0, codigo="", ocupado=false;
+// Fondo con movimiento lento: dos capas que se funden y alternan fotos. Con «reducir movimiento» queda una foto fija.
+const BG=$("bgfx"), capas=BG.querySelectorAll("i"), LAND=["fondo-vida.jpg","fondo-auto.jpg","fondo-hogar.jpg","fondo-salud.jpg"]; let bgL=[], bgI=0, bgT=null, bgK="", capa=0;
+function bgPinta(){ capa=1-capa; capas[capa].style.backgroundImage=`url(${bgL[bgI]})`; capas[capa].classList.add("on"); capas[1-capa].classList.remove("on"); const sig=new Image(); sig.src=bgL[(bgI+1)%bgL.length]; }
+function fondo(lista,oscuro){ BG.classList.toggle("osc",!!oscuro); const k=lista.join(); if(k===bgK) return; bgK=k; bgL=lista; bgI=0; clearInterval(bgT); bgPinta();
+  if(lista.length>1&&!matchMedia("(prefers-reduced-motion:reduce)").matches) bgT=setInterval(()=>{ if(document.hidden) return; bgI=(bgI+1)%bgL.length; bgPinta(); },12000); }
 
 $("ramos").innerHTML = Object.entries(RAMOS).map(([k,r])=>`<button class="ramo" data-k="${k}"><img src="img-${k}.jpg" alt="" loading="lazy"><div class="tx"><h3>Seguro de ${r.n.toLowerCase()}</h3><small>${r.d}</small><span>Cotizar →</span></div></button>`).join("");
 $("chips").innerHTML = Object.entries(RAMOS).map(([k,r],i)=>`<button type="button" class="chip${i?"":" on"}" data-k="${k}" aria-pressed="${!i}">${r.n}</button>`).join("");
@@ -345,6 +359,7 @@ $("precio").textContent = `USD $ ${PRECIO}`;
 
 let pasoAct=1;
 function paso(n){
+  if(n===1||!ramo) fondo(LAND); else fondo([`fondo-${ramo}.jpg`,`img-${ramo}.jpg`],true);
   if(n>1) pasoAct=n; $("volver").classList.toggle("hide",!(n===1&&hist.length>0));
   $("inicio").classList.toggle("hide",n!==1); $("flujo").classList.toggle("hide",n===1);
   ["p2","p3","p4"].forEach((p,i)=>$(p).classList.toggle("hide",i!==n-2));
@@ -353,7 +368,7 @@ function paso(n){
 }
 document.querySelectorAll(".ramo").forEach(b=>b.addEventListener("click",()=>elegir(b.dataset.k)));
 function elegir(k){
-  ramo=k; hist=[]; const r=RAMOS[ramo]; $("flujo").style.backgroundImage=`url(fondo-${k}.jpg)`;
+  ramo=k; hist=[]; const r=RAMOS[ramo];
   $("p2t").textContent=`Seguro de ${r.n.toLowerCase()}`; $("p2d").textContent=r.d;
 
   $("c2t").innerHTML = (ramo==="salud"||ramo==="vida")
@@ -668,7 +683,7 @@ const DEMO={
 };
 const dm=new URLSearchParams(location.search).get("demo");
 if(DEMO[dm]){
-  ramo=dm; datos=DEMO[dm]; $("flujo").style.backgroundImage=`url(fondo-${dm}.jpg)`;
+  ramo=dm; datos=DEMO[dm];
   cerrar({resumen:"Este es un ejemplo de demostración con datos inventados, para mostrar cómo se ve el cierre de una consulta.",coberturas:"En una consulta real, aquí aparecen las coberturas que conviene comparar según lo que la persona contó.",alertas:"En una consulta real, aquí aparecen los puntos que el asesor debe confirmar con la aseguradora."});
   $("contacto").innerHTML='<span class="tag">Ejemplo de demostración</span><h2 style="margin:12px 0 8px">Así termina una consulta</h2><p>En una consulta real, aquí la persona deja su contacto para recibir las propuestas del asesor.</p><a class="btn" href="./" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:14px">Ir al inicio</a>';
   $("nota").classList.add("hide"); $("kir").classList.add("hide");
