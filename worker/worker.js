@@ -95,7 +95,10 @@ async function ficha(req, body, env) {
 
 async function chat(req, body, env) {
   const { codigo, ramo, texto } = body || {};
-  if (!codigoValido(env, codigo)) return json(req, { error: "codigo" }, 401);
+  if (!codigoValido(env, codigo)) { // diagnóstico sin exponer códigos: solo tipo y longitudes
+    console.log("codigo rechazado", typeof codigo, soloCodigo(codigo).length, String(env.CODIGOS || "").split(",").map(s => soloCodigo(s).length).join("/"));
+    return json(req, { error: "codigo" }, 401);
+  }
   if (!RAMOS[ramo]) return json(req, { error: "datos" }, 400);
   const campos = RAMOS[ramo].f.map(f => f[0]);
 
