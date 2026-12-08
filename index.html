@@ -153,6 +153,14 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 .klist{margin:8px 0 0;padding-left:20px}.klist li{margin:6px 0}
 .kfin{background:var(--nv);color:#fff;border-radius:12px;padding:16px 18px;margin-top:20px;font-size:14px}
 .kfin .btn{margin-top:12px}
+.kpq{border-top:1px solid var(--ln);padding:2px 0}.kpq:last-child{border-bottom:1px solid var(--ln)}
+.kpq summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 20px;gap:10px;align-items:center;padding:11px 0;font-size:15px}
+.kpq summary::-webkit-details-marker{display:none}.kpq summary::after{content:"+";font:700 18px var(--mono);color:var(--tl);text-align:right}.kpq[open] summary::after{content:"\2212"}
+.kpq summary span{color:var(--mu)}.kpq summary b{font-weight:600}
+.kdos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:4px}
+.kdos div{border-radius:10px;padding:12px 14px;font-size:15px}.kdos small{display:block;font:700 12px var(--mono);margin-bottom:4px;letter-spacing:.02em}
+.kt{background:var(--tl2)}.kt small{color:#8a3a22}.ka{background:var(--il3)}.ka small{color:var(--nv)}
+.kpq .ksrc{margin:8px 0 14px}
 @media(prefers-reduced-motion:reduce){.ktrack i,.ksplit span{transition:none}}
 </style>
 </head>
@@ -306,7 +314,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 <footer><div class="wrap">Seguros Inteligentes · Cotizador guiado de seguros<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a></div></footer>
 <script>
 // Si hay una versión más nueva publicada, la carga sola (el alojamiento guarda la página hasta 10 minutos).
-const VERSION="1796700955"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
+const VERSION="1796701121"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
 {
 const PRECIO = 10; // USD por consulta (Carlo, 7 dic 2026)
 const icon = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
@@ -430,7 +438,7 @@ const F={
   chubb:["Chubb Ecuador","https://www.chubb.com/ec-es/personas-y-familias/ideas/seguro-contra-incendio-y-terremoto-ecuador.html"]
 };
 const src=(...k)=>`<p class="ksrc">Fuente: ${k.map(x=>`<a href="${F[x][1]}" target="_blank" rel="noopener">${F[x][0]}</a>`).join("; ")}.</p>`;
-const TG={d:["Dato publicado","kd"],c:["Cálculo","kc"],s:["Supuesto","ks"],o:["Otro mercado","ks"],n:["Norma","kd"]};
+const TG={d:["Dato publicado","kd"],c:["Cálculo","kc"],s:["Supuesto","ks"],o:["Otro mercado","ks"],n:["Norma","kd"],g:["Criterio general","ks"]};
 const tg=t=>`<span class="ktag ${TG[t][1]}">${TG[t][0]}</span>`;
 const usd=n=>"USD $ "+Math.round(n).toLocaleString("en-US");
 const mil=n=>Math.round(n).toLocaleString("en-US");
@@ -439,6 +447,59 @@ const anioDe=s=>{const m=String(s||"").match(/\b(19|20)\d\d\b/);return m?+m[0]:n
 const dijoNo=s=>/^\s*(no\b|ningun|sin\b)/i.test(String(s||""));
 const box=(t,tag,h)=>`<div class="kbox"><h4>${t} ${tag?tg(tag):""}</h4>${h}</div>`;
 const VIDA={20:[209,175,739,550],30:[213,182,788,645],40:[321,278,1448,1152],50:[810,636,3495,2560],60:[2335,1640,8435,5965]}; // prima anual en USD: hombre, mujer, hombre que fuma, mujer que fuma
+
+// Por qué importa cada dato: [para ti, para la aseguradora, fuente o null]. Sin fuente = criterio general del seguro, y así se etiqueta.
+const PQ={
+ auto:{
+  marca_modelo:["Define qué repuestos y talleres aplican, y si alguna aseguradora no toma ese modelo.","Mide cuánto cuesta repararlo y qué tan expuesto está al robo. Hubo negativas a asegurar ciertas marcas.","fed23"],
+  anio:["Con más años hay menos opciones de todo riesgo.","Según una asesora, hasta los 15 años se accede a pólizas de pérdida total. En autos viejos los repuestos son más difíciles.","exp26"],
+  valor:["Es el tope de lo que te pagan. Si lo declaras por debajo del real, asumes parte de cada siniestro.","Sobre ese valor calcula la prima, entre 2% y 4% al año.","prim26"],
+  uso:["Declarar bien si es particular, de trabajo o de plataforma evita discusiones al reclamar.","Más horas en la calle significan más probabilidad de siniestro.",null],
+  ciudad:["El precio y las condiciones cambian según dónde circulas.","El robo no es igual en todas las provincias. Hubo negativas a vehículos con placas de Guayas y Manabí.","fed23"],
+  conductor:["Tu experiencia al volante puede mejorar o encarecer la tarifa.","Con la edad y los años de licencia estima la probabilidad de un choque.",null],
+  rastreo:["Tenerlo puede ser requisito para que te aseguren.","Lo exige como garantía contra el robo. Según el gremio, sin él el seguro costaría más.","fed23"],
+  financiado:["Si hay un crédito, el banco suele figurar como beneficiario del seguro.","Necesita saber a quién le paga en una pérdida total.",null],
+  cobertura:["Decide qué queda en tus manos. Con solo terceros, los daños de tu propio auto los pagas tú.","A más cobertura, más riesgo asume y más cobra.",null],
+  accesorios:["Si no los declaras, no quedan amparados.","Los cubre solo si constan en la póliza, están fijos al vehículo y pagan prima adicional.","zur"]},
+ salud:{
+  personas:["La tarifa va por rangos de edad: al cumplir cierta edad pasas a otra.","El uso esperado de servicios médicos cambia con la edad, y con eso arma sus rangos.","exp25"],
+  fumador:["Puede encarecer el plan.","Fumar eleva el riesgo de enfermedad y, con él, el costo esperado.",null],
+  ciudad:["Define qué clínicas de la red tienes cerca.","Los costos médicos no son iguales en todas las ciudades.",null],
+  iess:["Sirve para decidir entre un plan completo y uno que complemente lo que ya tienes.","Saber si hay otra cobertura ayuda a coordinar quién paga primero.",null],
+  preexistencias:["Declaradas, se cubren tras 24 meses de carencia, hasta 20 salarios básicos al año. No declararlas puede costarte el contrato.","Evalúa el costo esperado y aplica la carencia que fija la ley.","ley"],
+  red:["Fuera de la red, lo habitual es que el plan pague menos o por reembolso.","Dentro de su red tiene precios pactados con las clínicas.",null],
+  maternidad:["Suele tener un periodo de espera, así que conviene contratarla con anticipación.","Es un gasto previsible, por eso lo limita con carencias.",null],
+  deducible:["Un deducible más alto baja la cuota, pero pagas más cada vez que usas el seguro.","Un deducible alto le reduce los reclamos pequeños.",null],
+  presupuesto:["Fija qué planes tiene sentido comparar.","No cambia tu riesgo. Orienta al asesor.",null]},
+ vida:{
+  edad:["Cada década que esperas, la misma cobertura cuesta bastante más.","La probabilidad de fallecimiento sube con la edad.","nw"],
+  sexo:["En la tabla de referencia, las mujeres pagan menos que los hombres.","Usa tablas de mortalidad distintas para cada sexo.","nw"],
+  fumador:["Es el factor que más encarece: multiplica la prima varias veces.","Fumar eleva la mortalidad.","nw"],
+  ocupacion:["Un trabajo de riesgo puede traer recargo o exclusiones.","Mide tu exposición a accidentes.",null],
+  dependientes:["De ellos depende cuánta cobertura necesitas.","No cambia tu riesgo. Ayuda a justificar la suma.",null],
+  ingresos:["Ayudan a calcular qué suma repone lo que tu familia dejaría de recibir.","Comprueba que la suma pedida guarde proporción con lo que ganas.",null],
+  deudas:["La suma debería alcanzar para que tu familia no las herede.","No cambian tu riesgo. Ayudan a justificar la suma.",null],
+  suma:["Es lo que recibirán tus beneficiarios.","A mayor suma, mayor prima y, según el plan, más exámenes médicos.",null],
+  tipo:["Con ahorro pagas más y acumulas un valor. Solo protección cuesta menos.","Son productos distintos, con costos distintos.",null],
+  salud:["Declarar todo evita problemas al momento de un reclamo.","Decide si te acepta, con qué tarifa y si pide exámenes.",null],
+  beneficiarios:["Define quién recibe el dinero.","Necesita saber a quién le paga.",null],
+  plazo:["Debería cubrir los años en que alguien depende de ti.","A más plazo, más probabilidad de tener que pagar.",null]},
+ hogar:{
+  tenencia:["Si alquilas, lo habitual es asegurar tus contenidos. Si eres dueño, también la estructura.","Define qué bienes cubre.",null],
+  tipo:["En un departamento, parte del edificio es área común y se asegura aparte.","El riesgo de una casa y el de un departamento no son iguales.",null],
+  ciudad:["El precio cambia según la zona.","El riesgo sísmico, volcánico o de inundación varía por ubicación.","chubb"],
+  reconstruccion:["Es lo que costaría volver a levantarla, no su precio de venta.","Es la base sobre la que calcula la prima de la estructura.","chubb"],
+  contenidos:["Es el tope de lo que te pagan por muebles, equipos y pertenencias.","Es la base sobre la que calcula la prima de contenidos.","chubb"],
+  antiguedad:["Una construcción antigua puede costar más de asegurar.","El tipo y la antigüedad de la construcción cambian el riesgo.","chubb"],
+  seguridad:["Tener alarma, cerco o guardianía puede mejorar tu tarifa de robo.","Reduce la probabilidad de un robo.",null],
+  terremoto:["Su deducible suele ser un porcentaje del valor asegurado. Pídelo por escrito.","Es el riesgo más costoso, por eso lo trata con un deducible propio.","chubb"],
+  hipoteca:["El banco suele exigir el seguro y figurar como beneficiario.","Necesita saber a quién le paga.",null]}
+};
+function porque(){
+  const P=PQ[ramo]||{}, it=RAMOS[ramo].f.filter(f=>P[f[0]]&&datos[f[0]]).map(([k,l])=>{const [a,b,s]=P[k];
+    return `<details class="kpq"><summary><span>${esc(l)}</span><b>${esc(datos[k])}</b></summary><div class="kdos"><div class="kt"><small>Para ti</small>${a}</div><div class="ka"><small>Para la aseguradora</small>${b}</div></div><p class="ksrc">${s?`${tg(s==="nw"?"o":s==="ley"?"n":"d")} <a href="${F[s][1]}" target="_blank" rel="noopener">${F[s][0]}</a>`:`${tg("g")} Es la lógica habitual del seguro; no proviene de una fuente específica.`}</p></details>`;});
+  return it.length?box("Por qué importa cada dato que diste","",`<p>Toca un dato para ver qué significa para ti y qué mira la aseguradora.</p>${it.join("")}`):"";
+}
 
 function pintaCalc(){
   const el=$("calc"), d=datos; if(!ramo){el.classList.add("hide");return;}
@@ -460,7 +521,7 @@ function pintaCalc(){
   el.innerHTML=`<span class="tag">Para que no haya sorpresas</span>
     <h2 style="margin:12px 0 6px">Lo que puedes esperar</h2>
     <p>Cifras orientativas para tu seguro de ${RAMOS[ramo].n.toLowerCase()}, tomadas de fuentes publicadas. No son una cotización: el precio y las condiciones los confirma el asesor con la aseguradora.</p>
-    <div class="kleg" aria-label="Cómo leer las etiquetas"><span>${tg("d")} lo dice la fuente</span><span>${tg("c")} cuenta hecha con el dato</span><span>${tg("s")} hipótesis nuestra, no comprobada</span></div>
+    <div class="kleg" aria-label="Cómo leer las etiquetas"><span>${tg("d")} lo dice la fuente</span><span>${tg("c")} cuenta hecha con el dato</span><span>${tg("s")} hipótesis nuestra, no comprobada</span><span>${tg("g")} lógica habitual del seguro, sin fuente específica</span></div>
     ${inp?`<div class="kin">${inp}</div>`:""}<div id="kout" aria-live="polite"></div>
     <div class="kfin">Todas las cifras son antes de impuestos y cargos, y pueden variar según la aseguradora, el plan y tu caso. Sirven para que llegues informado a la propuesta del asesor.<button type="button" class="btn" id="kir">Continuar: enviar mis datos al asesor</button></div>`;
   el.classList.remove("hide");
@@ -535,7 +596,7 @@ function calcSale(){
     if(d.terremoto&&!dijoNo(d.terremoto)) va.push(`<b>Pediste cobertura de terremoto.</b> Su deducible suele fijarse como porcentaje del valor asegurado. Pide ese porcentaje por escrito: la fuente no dice cuál es.`);
     h+=box("Qué cambia el precio","d",`<ul class="klist">${va.map(t=>`<li>${t}</li>`).join("")}</ul>${src("chubb")}`);
   }
-  o.innerHTML=h;
+  o.innerHTML=h+porque();
 }
 
 const canalVe=()=>{const w=document.querySelector("input[name=canal]:checked").value==="whatsapp";$("gtel").classList.toggle("hide",!w);$("gmail").classList.toggle("hide",w);$("cst").textContent="";};
