@@ -217,8 +217,12 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
     <div class="card">
       <h2 id="p2t"></h2>
       <p id="p2d" class="note"></p>
-      <h3 style="margin-top:18px">Lo que te vamos a preguntar</h3>
-      <ul id="p2l" style="padding-left:1.2em;margin:.5em 0"></ul>
+      <h3 style="margin-top:18px">Cómo será</h3>
+      <ul style="padding-left:1.2em;margin:.5em 0">
+        <li>Una conversación de unos minutos: el asistente te pregunta una cosa a la vez y te explica por qué importa.</li>
+        <li>Respondes con tus palabras, sin formularios ni términos técnicos.</li>
+        <li>Al terminar ves cifras orientativas de lo que puedes esperar y los puntos que conviene revisar antes de contratar.</li>
+      </ul>
       <p class="note">No pedimos tu cédula ni datos bancarios en esta etapa. Si el asesor los necesita para emitir la póliza, te los pide él.</p>
     </div>
     <div class="card">
@@ -302,7 +306,7 @@ form.send textarea{flex:1;font:inherit;font-size:16px;padding:11px;border:1.5px 
 <footer><div class="wrap">Seguros Inteligentes · Cotizador guiado de seguros<br>Prototipo del cotizador guiado. Las preguntas por ramo son una primera versión para validar con la agencia.<br><a href="terminos.html">Términos y condiciones</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a></div></footer>
 <script>
 // Si hay una versión más nueva publicada, la carga sola (el alojamiento guarda la página hasta 10 minutos).
-const VERSION="1796700658"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
+const VERSION="1796700790"; fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); if(/^\d+$/.test(t)&&t!==VERSION&&new URLSearchParams(location.search).get("v")!==t&&!document.querySelector("#p3:not(.hide), #p4:not(.hide)")) {const q=new URLSearchParams(location.search);q.set("v",t);location.replace(location.pathname+"?"+q);}}).catch(()=>{});
 {
 const PRECIO = 10; // USD por consulta (Carlo, 7 dic 2026)
 const icon = p => `<svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
@@ -342,7 +346,7 @@ document.querySelectorAll(".ramo").forEach(b=>b.addEventListener("click",()=>ele
 function elegir(k){
   ramo=k; hist=[]; const r=RAMOS[ramo]; $("flujo").style.backgroundImage=`url(img-${k}.jpg)`;
   $("p2t").textContent=`Seguro de ${r.n.toLowerCase()}`; $("p2d").textContent=r.d;
-  $("p2l").innerHTML=r.f.map(f=>`<li>${esc(f[1])}${f[2]?"":" (opcional)"}</li>`).join("");
+
   $("c2t").innerHTML = (ramo==="salud"||ramo==="vida")
     ? 'Autorizo de forma explícita el tratamiento de mis datos de salud, que son datos sensibles, solo para cotizar este seguro, conforme a la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> (LOPDP, art. 26).'
     : 'Autorizo el tratamiento de mis datos para cotizar este seguro, conforme a la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> (LOPDP).';
